@@ -984,6 +984,12 @@
                 Tải ảnh giáo viên
               </button>
 
+				<button type="button"
+  onclick="removeTeacherImage()"
+  class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold border border-rose-200">
+  Xóa ảnh giáo viên
+</button>
+
               <span id="teacher-upload-status"
                 class="text-xs text-slate-500"></span>
             </div>
@@ -3588,29 +3594,54 @@ function createStandaloneClassSheet(data) {
       showToast('Đã lưu thông tin giáo viên.', 'success');
     }
 
-    async function uploadTeacherImage() {
-      const input = document.getElementById('teacher-image-file');
-      const status = document.getElementById('teacher-upload-status');
+   async function uploadTeacherImage() {
+  const input = document.getElementById('teacher-image-file');
+  const status = document.getElementById('teacher-upload-status');
 
-      if (!input.files[0]) {
-        showToast('Vui lòng chọn ảnh giáo viên trước.', 'warning');
-        return;
-      }
+  if (!input || !input.files[0]) {
+    showToast('Vui lòng chọn ảnh giáo viên trước.', 'warning');
+    return;
+  }
 
-      status.textContent = 'Đang tải ảnh...';
+  status.textContent = 'Đang tải ảnh...';
 
-      try {
-        ensureProfileData();
-        const imageUrl = await uploadImageToCloudinary(input.files[0]);
-        appState.profile.teacher.image = imageUrl;
-        saveState();
-        status.textContent = 'Tải ảnh thành công.';
-        showToast('Đã tải ảnh giáo viên lên Cloudinary.', 'success');
-      } catch (error) {
-        status.textContent = '';
-        showToast(error.message, 'error');
-      }
-    }
+  try {
+    ensureProfileData();
+
+    const imageUrl = await uploadImageToCloudinary(input.files[0]);
+    appState.profile.teacher.image = imageUrl;
+
+    saveState();
+    fillTeacherProfileForm();
+    renderPublicProfile();
+
+    status.textContent = 'Tải ảnh thành công.';
+    showToast('Đã tải ảnh giáo viên lên Cloudinary.', 'success');
+  } catch (error) {
+    status.textContent = '';
+    showToast(error.message || 'Tải ảnh thất bại.', 'error');
+  }
+}
+
+function removeTeacherImage() {
+  ensureProfileData();
+
+  if (!appState.profile.teacher.image) {
+    showToast('Hiện chưa có ảnh giáo viên để xóa.', 'warning');
+    return;
+  }
+
+  if (!confirm('Bạn có chắc muốn xóa ảnh giáo viên không?')) {
+    return;
+  }
+
+  appState.profile.teacher.image = '';
+  saveState();
+  fillTeacherProfileForm();
+  renderPublicProfile();
+
+  showToast('Đã xóa ảnh giáo viên khỏi website.', 'success');
+}
 
     async function addAchievementStudent() {
       const name = document.getElementById('achievement-student-name').value.trim();
@@ -3651,7 +3682,51 @@ function createStandaloneClassSheet(data) {
       }
     }
 
-    function renderAchievementStudentsAdmin() {
+function renderAchievementStudentsAdmin() {
+  ensureProfileData();
+
+  const box = document.getElementById('achievement-students-list');
+  if (!box) return;
+
+  box.innerHTML = appState.profile.students.map(student => `
+    <div class="rounded-xl border border-slate-200 bg-white p-3">
+      <img src="${student.image}"
+        class="w-full h-36 object-cover rounded-lg cursor-zoom-in"
+        alt="${student.name}"
+        onclick="openImageLightbox('${student.image}')">
+
+      <div class="mt-2 font-bold text-slate-900">${student.name}</div>
+      <div class="text-emerald-700 font-extrabold">
+        IELTS ${student.score}
+      </div>
+
+      <div class="text-xs text-slate-500 mt-1">
+        ${student.note || ''}
+      </div>
+
+      <div class="flex gap-2 mt-3">
+        <button type="button"
+          onclick="editAchievementStudent('${student.id}')"
+          class="flex-1 px-2 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">
+          Sửa
+        </button>
+
+        <button type="button"
+          onclick="deleteAchievementStudent('${student.id}')"
+          class="flex-1 px-2 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">
+          Xóa
+        </button>
+
+        <button type="button"
+          onclick="changeAchievementImage('${student.id}')"
+          class="flex-1 px-2 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">
+          Đổi ảnh
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
       ensureProfileData();
 
       const box = document.getElementById('achievement-students-list');
@@ -3668,6 +3743,72 @@ function createStandaloneClassSheet(data) {
         </div>
       `).join('');
     }
+function editAchievementStudent(studentId) {
+  const student = appState.profile.students.find(s => s.id === studentId);
+  if (!student) return;
+
+  const name = prompt('Tên học sinh:', student.name);
+  if (name === null) return;
+
+  const score = prompt('Điểm IELTS:', student.score);
+  if (score === null) return;
+
+  const note = prompt('Nhận xét:', student.note || '');
+  if (note === null) return;
+
+  student.name = name.trim();
+  student.score = score.trim();
+  student.note = note.trim();
+
+  saveState();
+  renderAchievementStudentsAdmin();
+  renderPublicProfile();
+  showToast('Đã cập nhật thông tin học sinh.', 'success');
+}
+
+function deleteAchievementStudent(studentId) {
+  const student = appState.profile.students.find(s => s.id === studentId);
+  if (!student) return;
+
+  if (!confirm(`Bạn có chắc muốn xóa học sinh "${student.name}" không?`)) return;
+
+  appState.profile.students =
+    appState.profile.students.filter(s => s.id !== studentId);
+
+  saveState();
+  renderAchievementStudentsAdmin();
+  renderPublicProfile();
+  showToast('Đã xóa học sinh.', 'success');
+}
+
+function changeAchievementImage(studentId) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+
+  input.onchange = async function () {
+    if (!input.files[0]) return;
+
+    try {
+      showToast('Đang tải ảnh mới...', 'info');
+
+      const imageUrl = await uploadImageToCloudinary(input.files[0]);
+      const student = appState.profile.students.find(s => s.id === studentId);
+
+      if (student) {
+        student.image = imageUrl;
+        saveState();
+        renderAchievementStudentsAdmin();
+        renderPublicProfile();
+        showToast('Đã đổi ảnh học sinh.', 'success');
+      }
+    } catch (error) {
+      showToast(error.message, 'error');
+    }
+  };
+
+  input.click();
+}
 
     function renderProfileAdmin() {
       ensureProfileData();
