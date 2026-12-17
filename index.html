@@ -1,0 +1,3850 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS with Son — Hệ Thống Tuyển Sinh & Xếp Lớp Thông Minh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .freeze-container::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .freeze-container::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 6px;
+    }
+    .freeze-container::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 6px;
+    }
+    .freeze-container::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .freeze-table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .freeze-corner {
+      position: sticky;
+      top: 0;
+      left: 0;
+      z-index: 30;
+    }
+    .freeze-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .freeze-col {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+    }
+
+    .att-table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .att-row-1 { position: sticky; top: 0px; z-index: 20; }
+    .att-row-2 { position: sticky; top: 38px; z-index: 20; }
+    .att-row-3 { position: sticky; top: 74px; z-index: 20; }
+    .att-row-4 { position: sticky; top: 110px; z-index: 20; }
+    .att-col-a { position: sticky; left: 0; z-index: 15; }
+    .att-corner-1 { position: sticky; top: 0px; left: 0; z-index: 35; }
+    .att-corner-2 { position: sticky; top: 38px; left: 0; z-index: 35; }
+    .att-corner-3 { position: sticky; top: 74px; left: 0; z-index: 35; }
+    .att-corner-4 { position: sticky; top: 110px; left: 0; z-index: 35; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+.image-card {
+  cursor: zoom-in;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.image-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, .14);
+}
+#image-lightbox {
+  background: rgba(15, 23, 42, .88);
+}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- THANH ĐIỀU HƯỚNG CHÍNH -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 md:h-16 gap-3 md:gap-0">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('home')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md border border-emerald-400/30">
+              <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">IELTS with Son</h1>
+              <p class="text-xs text-emerald-300 mt-1 font-medium">Hệ Thống Tuyển Sinh & Xếp Lớp Thông Minh</p>
+            </div>
+          </div>
+
+          <div id="header-global-status-mobile" class="md:hidden text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-emerald-300 border border-slate-700 font-semibold">
+            0/49 ca kín
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="hidden md:flex items-center gap-2 text-xs px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-200 border border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="header-global-status-text">Lịch dạy: 0 lớp mở • 0/49 ca kín</span>
+          </div>
+
+          <nav class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+            <button id="nav-home" type="button" onclick="switchView('home')"
+              class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow">
+              <i data-lucide="file-edit" class="w-4 h-4"></i>
+              <span>Cổng Đăng Ký Học</span>
+            </button>
+            <button id="nav-admin" type="button" onclick="switchView('admin')"
+              class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/70">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Quản Trị Admin</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="image-lightbox"
+  class="fixed inset-0 hidden items-center justify-center z-[60] p-4"
+  onclick="closeImageLightbox()">
+  <button type="button"
+    class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 text-white text-2xl"
+    onclick="closeImageLightbox()">×</button>
+
+  <img id="lightbox-image"
+    src=""
+    alt="Ảnh phóng to"
+    class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl object-contain"
+    onclick="event.stopPropagation()" />
+</div>
+
+<!-- TOAST THÔNG BÁO -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL XÁC NHẬN TÙY CHỈNH -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Xác nhận thao tác</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Bạn có chắc chắn muốn thực hiện?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Hủy bỏ</button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XEM CHI TIẾT KHÓA HỌC, QUY ĐỊNH VÀ HỌC PHÍ (CÂU 6) -->
+  <div id="policy-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-slate-100 my-8 animate-fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">Nội Dung Khóa Học, Quy Định & Học Phí</h3>
+        </div>
+        <button type="button" onclick="closePolicyModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="policy-modal-content" class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 text-sm text-slate-700 leading-relaxed whitespace-pre-line max-h-[60vh] overflow-y-auto">
+      </div>
+      <div class="mt-5 flex flex-col sm:flex-row items-center justify-end gap-3">
+        <button type="button" onclick="closePolicyModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">
+          Đóng
+        </button>
+        <button type="button" onclick="acceptPolicyFromModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
+          ✓ Tôi đã đọc hết và đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH MỞ LỚP & TẠO BẢNG ĐIỂM DANH (TAB 2) -->
+  <div id="create-class-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 my-8 animate-fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Cấu Hình Mở Lớp & Tạo Bảng Điểm Danh</h3>
+            <p class="text-xs text-slate-500">Điều chỉnh tên lớp, ngày bắt đầu (B1) và số buổi học trước khi tạo</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCreateClassModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="confirmCreateClassModal(event)" class="mt-4 space-y-4">
+        <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+          <div>Khóa học: <strong id="modal-cls-course-label">--</strong> • Sĩ số: <strong id="modal-cls-count-label">0</strong> học viên</div>
+          <div>Lịch học cố định: <strong id="modal-cls-schedule-label">--</strong></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tên lớp học <span class="text-rose-500">*</span></label>
+          <input type="text" id="modal-cls-name" required placeholder="VD: IELTS 4.0-5.5 - K01"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Tên file Google Sheet riêng sẽ tự động đặt là: <strong id="modal-cls-filename-preview" class="text-slate-700">Tên lớp_điểm_danh</strong></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ngày bắt đầu khóa học (Ô B1) <span class="text-rose-500">*</span></label>
+            <input type="date" id="modal-cls-start-date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số buổi học (có thể điều chỉnh) <span class="text-rose-500">*</span></label>
+            <input type="number" id="modal-cls-sessions" min="1" max="100" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <p id="modal-cls-sessions-hint" class="text-[11px] text-slate-500 mt-1">Tham khảo khóa này: 26 buổi</p>
+          </div>
+        </div>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70 transition select-none">
+          <input type="checkbox" id="modal-cls-export-gsheet"
+            class="mt-0.5 w-4 h-4 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500" />
+          <div class="text-xs">
+            <div class="font-bold text-slate-800">Tự động xuất ngay file Google Sheet riêng cho lớp này</div>
+            <div id="modal-cls-gsheet-status-hint" class="text-slate-500 mt-0.5">Tạo file Spreadsheet độc lập trong thư mục Google Drive chỉ định.</div>
+          </div>
+        </label>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
+          <button type="button" onclick="closeCreateClassModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">
+            Hủy bỏ
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Xác Nhận Mở Lớp & Tạo Bảng</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL THÊM HỌC VIÊN THỦ CÔNG (TAB 4) -->
+  <div id="add-student-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 my-8 animate-fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-lg font-extrabold text-slate-900">Thêm Học Viên Thủ Công</h3>
+        <button type="button" onclick="closeAddStudentModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="handleManualAddStudent(event)" class="mt-4 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Họ và tên <span class="text-rose-500">*</span></label>
+            <input type="text" id="manual-st-name" required placeholder="Nhập tên học viên"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">SĐT / Zalo <span class="text-rose-500">*</span></label>
+            <input type="tel" id="manual-st-phone" required placeholder="09xxxxxxxx"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Khóa học</label>
+            <select id="manual-st-course"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Trạng thái học phí</label>
+            <select id="manual-st-tuition"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Chưa đóng">Chưa đóng</option>
+              <option value="Đóng học thử 3 buổi">Đóng học thử 3 buổi</option>
+              <option value="Đã đóng học phí">Đã đóng học phí</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ngày có thể bắt đầu</label>
+            <input type="date" id="manual-st-date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ghi chú thêm</label>
+            <input type="text" id="manual-st-notes" placeholder="Ghi chú (nếu có)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Chọn các khung giờ rảnh còn trống <span class="text-rose-500">*</span></label>
+          <div id="manual-slot-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
+          <button type="button" onclick="closeAddStudentModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">Hủy</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">Lưu Học Viên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- NỘI DUNG CHÍNH                                                          -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- PHÂN HỆ 1: CỔNG ĐĂNG KÝ HỌC (7 CÂU HỎI ĐẦY ĐỦ)                        -->
+    <!-- ===================================================================== -->
+    <section id="view-home" class="animate-fade-in">
+      <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-teal-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Giảng dạy trực tiếp cùng giáo viên • 2 buổi/tuần</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Đăng Ký Khóa Học & Khung Giờ Rảnh</h2>
+          <p class="text-slate-200 text-sm sm:text-base mt-2 leading-relaxed">
+            Vui lòng điền đầy đủ 7 thông tin bên dưới. Hệ thống tự động đồng bộ lịch trống của giáo viên theo thời gian thực để xếp lớp nhanh nhất cho bạn.
+          </p>
+        </div>
+        <div class="hidden lg:block absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-emerald-500/10 border border-emerald-400/20"></div>
+      </div>
+
+ <!-- GIỚI THIỆU GIÁO VIÊN VÀ HỌC SINH -->
+      <section id="public-profile-section" class="space-y-6 mb-8">
+        <!-- THẺ GIỚI THIỆU GIÁO VIÊN -->
+        <div id="public-teacher-card"
+          class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+        </div>
+        <!-- THẺ HỌC SINH ĐẠT ĐIỂM CAO -->
+        <div id="public-achievements-card"
+          class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+        </div>
+
+      </section>
+
+      <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="space-y-6">
+        <!-- Câu 1 & Câu 2 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="reg-name" class="block text-sm font-bold text-slate-800 mb-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold mr-1.5">1</span>
+                Tên của bạn <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="reg-name" required placeholder="Ví dụ: Nguyễn Minh Anh"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition text-sm sm:text-base" />
+            </div>
+
+            <div>
+              <label for="reg-phone" class="block text-sm font-bold text-slate-800 mb-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold mr-1.5">2</span>
+                SĐT/Zalo <span class="text-rose-500">*</span>
+              </label>
+              <input type="tel" id="reg-phone" required placeholder="Ví dụ: 0912345678"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition text-sm sm:text-base" />
+              <p class="text-[11px] text-slate-400 mt-1.5">Nhập số điện thoại Việt Nam hợp lệ (10 chữ số, bắt đầu bằng 03, 05, 07, 08, 09 hoặc +84).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Câu 3: Khóa học -->
+        <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+          <label class="block text-sm font-bold text-slate-800 mb-1">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold mr-1.5">3</span>
+            Khóa học bạn muốn đăng ký <span class="text-rose-500">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mb-4 ml-8">Chọn khóa học phù hợp với mục tiêu hiện tại của bạn.</p>
+
+          <div id="course-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          </div>
+        </div>
+
+        <!-- Câu 4: Ngày sớm nhất bắt đầu -->
+        <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+          <div class="max-w-md">
+            <label for="reg-start-date" class="block text-sm font-bold text-slate-800 mb-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold mr-1.5">4</span>
+              Ngày sớm nhất bạn có thể bắt đầu học <span class="text-rose-500">*</span>
+            </label>
+            <input type="date" id="reg-start-date" required
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition text-sm sm:text-base" />
+            <div class="mt-2.5 flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200/70">
+              <i data-lucide="calendar" class="w-4 h-4 shrink-0 text-emerald-600"></i>
+              <span>Ngày mở lớp sớm nhất giáo viên cho phép: <strong id="display-earliest-date">--/--/----</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Câu 5: Khung giờ rảnh -->
+        <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-3">
+            <div>
+              <label class="block text-sm font-bold text-slate-800">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold mr-1.5">5</span>
+                Khung giờ rảnh (Từ 8h sáng đến 22h tối, Thứ 2 - Chủ nhật) <span class="text-rose-500">*</span>
+              </label>
+              <p class="text-xs font-semibold text-emerald-700 mt-1.5 ml-8 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>"Các bạn vui lòng chọn nhiều khung giờ nhất có thể để tiện trong việc xếp lớp nhé"</span>
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs ml-8 lg:ml-0">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
+                Đã chọn: <strong id="selected-slots-count">0</strong> khung giờ
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-slate-600">
+                <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span> Đang chọn
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-slate-600">
+                <span class="w-3.5 h-3.5 rounded bg-rose-100 border border-rose-300 inline-block"></span> LỊCH KÍN
+              </span>
+            </div>
+          </div>
+
+          <div class="freeze-container overflow-auto max-h-[450px] border border-slate-200 rounded-xl shadow-inner bg-slate-50/40">
+            <table class="freeze-table w-full min-w-[820px] text-sm">
+              <thead>
+                <tr>
+                  <th class="freeze-corner bg-slate-900 text-white font-bold px-3 py-3.5 text-left border-b border-r border-slate-800 w-36">
+                    Khung giờ / Thứ
+                  </th>
+                  <th class="freeze-header bg-slate-900 text-white font-semibold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[100px]">Thứ 2</th>
+                  <th class="freeze-header bg-slate-900 text-white font-semibold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[100px]">Thứ 3</th>
+                  <th class="freeze-header bg-slate-900 text-white font-semibold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[100px]">Thứ 4</th>
+                  <th class="freeze-header bg-slate-900 text-white font-semibold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[100px]">Thứ 5</th>
+                  <th class="freeze-header bg-slate-900 text-white font-semibold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[100px]">Thứ 6</th>
+                  <th class="freeze-header bg-slate-900 text-white font-semibold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[100px]">Thứ 7</th>
+                  <th class="freeze-header bg-slate-900 text-white font-semibold px-3 py-3.5 text-center border-b border-slate-800 min-w-[100px]">Chủ nhật</th>
+                </tr>
+              </thead>
+              <tbody id="home-schedule-tbody" class="divide-y divide-slate-200 bg-white">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Câu 6: Quy định -->
+        <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <label class="block text-sm font-bold text-slate-800">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold mr-1.5">6</span>
+              Quy định khóa học & Học phí <span class="text-rose-500">*</span>
+            </label>
+
+            <button type="button" onclick="openPolicyModal()"
+              class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 text-xs font-bold transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Xem chi tiết khóa học, quy định & học phí</span>
+            </button>
+          </div>
+
+          <label class="flex items-start gap-3 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer hover:bg-emerald-50 transition select-none">
+            <input type="checkbox" id="reg-agree-policy" required
+              class="mt-0.5 w-5 h-5 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500 cursor-pointer" />
+            <span class="text-sm font-semibold text-slate-800">
+              Bản thân đã đọc hết nội dung về khóa học, quy định và học phí
+            </span>
+          </label>
+        </div>
+
+        <!-- Câu 7: Ghi chú -->
+        <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+          <label for="reg-notes" class="block text-sm font-bold text-slate-800 mb-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold mr-1.5">7</span>
+            Câu hỏi thêm dành cho khóa học
+          </label>
+          <textarea id="reg-notes" rows="3" placeholder="Nhập trình độ hiện tại, mục tiêu band điểm hoặc câu hỏi cho giáo viên (nếu có)..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition text-sm sm:text-base"></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 pb-6">
+          <p class="text-xs text-slate-500 text-center sm:text-left">
+            Hồ sơ đăng ký được lưu trực tiếp vào hệ thống tuyển sinh của giáo viên.
+          </p>
+          <button type="submit"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition transform active:scale-[0.99]">
+            <i data-lucide="send" class="w-5 h-5"></i>
+            <span>Gửi Đăng Ký Khóa Học</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- PHIẾU XÁC NHẬN -->
+      <div id="registration-receipt" class="hidden bg-white rounded-2xl p-6 sm:p-8 shadow-xl border-2 border-emerald-500/30 animate-fade-in">
+        <div class="text-center max-w-xl mx-auto">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-sm">
+            <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+          </div>
+          <h3 class="text-2xl font-extrabold text-slate-900">Phiếu Xác Nhận Đăng Ký</h3>
+          <p class="text-sm text-slate-600 mt-1.5">Đăng ký thành công! Thông tin của bạn đã được ghi nhận vào bảng tuyển sinh của <strong>IELTS with Son</strong>.</p>
+        </div>
+
+        <div id="receipt-details" class="mt-6 bg-slate-50 rounded-xl p-5 border border-slate-200 max-w-2xl mx-auto space-y-3 text-sm">
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onclick="resetRegistrationForm()"
+            class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow transition">
+            + Đăng Ký Thêm Học Viên Khác
+          </button>
+          <button type="button" onclick="switchView('admin')"
+            class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+            Mở Trang Quản Trị Admin →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PHÂN HỆ 2: TRANG QUẢN TRỊ ADMIN                                       -->
+    <!-- ===================================================================== -->
+    <section id="view-admin" class="hidden animate-fade-in">
+
+      <!-- MÀN HÌNH ĐĂNG NHẬP ADMIN -->
+      <div id="admin-login-box" class="max-w-md mx-auto my-8 bg-white rounded-2xl p-7 sm:p-8 shadow-xl border border-slate-200">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mx-auto mb-3 shadow-md">
+            <i data-lucide="shield-check" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900">Quản Trị & Xếp Lớp — IELTS with Son</h2>
+          <p class="text-xs text-slate-500 mt-1">Đăng nhập để quản lý tuyển sinh, xếp lớp và bảng điểm danh.</p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label for="admin-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mật khẩu quản trị</label>
+            <div class="relative">
+              <input type="password" id="admin-password-input" required placeholder="Nhập mật khẩu quản trị"
+                class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition text-sm" />
+              <button type="button" onclick="toggleAdminLoginPasswordVisibility()" aria-label="Ẩn/hiện mật khẩu"
+                class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-slate-700 transition">
+                <i id="admin-login-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="admin-login-submit-btn"
+            class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>Đăng nhập</span>
+          </button>
+          <p class="text-[11px] text-slate-400 text-center leading-relaxed">
+            Xác thực bảo mật qua biến môi trường <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-mono">ADMIN_PASSWORD</code> trên Vercel.
+          </p>
+        </form>
+      </div>
+
+      <!-- DASHBOARD ADMIN CHÍNH -->
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h2 class="text-xl font-extrabold text-slate-900">Bảng Điều Khiển — IELTS with Son</h2>
+                <span id="admin-sync-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                  Lưu trữ trình duyệt (Local)
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">
+                Cơ chế 1 giáo viên : Mở lớp hoặc khóa lịch ở bất kỳ khóa nào sẽ tự động khóa ca học đó trên toàn bộ các khóa.
+              </p>
+            </div>
+            <button type="button" onclick="handleAdminLogout()"
+              class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition flex items-center gap-1.5">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Đăng xuất</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80">
+              <div class="text-xs text-amber-800 font-semibold">Học viên chờ xếp lớp</div>
+              <div id="kpi-waiting-students" class="text-2xl font-extrabold text-amber-900 mt-1">0</div>
+              <div id="kpi-total-students-sub" class="text-[11px] text-amber-700 mt-0.5">Tổng 0 học viên</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80">
+              <div class="text-xs text-emerald-800 font-semibold">Số lớp đang mở</div>
+              <div id="kpi-active-classes" class="text-2xl font-extrabold text-emerald-900 mt-1">0</div>
+              <div class="text-[11px] text-emerald-700 mt-0.5">Lịch học 2 buổi/tuần</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-50/80 border border-rose-200/80">
+              <div class="text-xs text-rose-800 font-semibold">Khung giờ khóa toàn cục</div>
+              <div class="text-2xl font-extrabold text-rose-900 mt-1"><span id="kpi-global-locked">0</span> <span class="text-sm font-bold text-rose-600">/ 49 ca</span></div>
+              <div class="text-[11px] text-rose-700 mt-0.5">Đồng bộ tất cả khóa học</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-teal-50/80 border border-teal-200/80">
+              <div class="text-xs text-teal-800 font-semibold">Đã đóng học phí</div>
+              <div id="kpi-paid-students" class="text-2xl font-extrabold text-teal-900 mt-1">0</div>
+              <div id="kpi-trial-students-sub" class="text-[11px] text-teal-700 mt-0.5">0 đóng học thử 3 buổi</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- THANH 5 TAB ADMIN -->
+        <div class="flex overflow-x-auto gap-2 pb-1">
+          <button id="admin-tab-btn-matrix" type="button" onclick="switchAdminTab('matrix')"
+            class="admin-tab-btn shrink-0 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white shadow-sm transition">
+            1. Bảng Tuyển Sinh Theo Khóa
+          </button>
+          <button id="admin-tab-btn-smart" type="button" onclick="switchAdminTab('smart')"
+            class="admin-tab-btn shrink-0 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+            2. Xếp Lớp Thông Minh
+          </button>
+          <button id="admin-tab-btn-classes" type="button" onclick="switchAdminTab('classes')"
+            class="admin-tab-btn shrink-0 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+            3. Quản Lý Lớp Học & Bảng Điểm Danh
+          </button>
+          <button id="admin-tab-btn-students" type="button" onclick="switchAdminTab('students')"
+            class="admin-tab-btn shrink-0 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+            4. Quản Lý Học Viên & Học Phí
+          </button>
+          <button id="admin-tab-btn-settings" type="button" onclick="switchAdminTab('settings')"
+            class="admin-tab-btn shrink-0 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+            5. Cấu Hình & Google Sheet
+          </button>
+        </div>
+
+        <!-- TAB 1: BẢNG TUYỂN SINH THEO KHÓA -->
+        <div id="admin-tab-matrix" class="admin-tab-panel bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div id="admin-matrix-course-tabs" class="flex flex-wrap gap-2">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-600">Học phí:</span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Đã đóng học phí
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-amber-700 font-semibold">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Đóng học thử 3 buổi
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-slate-600 font-semibold">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Chưa đóng
+              </span>
+            </div>
+          </div>
+
+          <div class="freeze-container overflow-auto max-h-[640px] border border-slate-200 rounded-xl shadow-inner bg-slate-50">
+            <table class="freeze-table w-full min-w-[1180px] text-xs">
+              <thead>
+                <tr>
+                  <th class="freeze-corner bg-slate-900 text-white font-bold px-3 py-3.5 text-left border-b border-r border-slate-800 w-32">
+                    Khung giờ / Thứ
+                  </th>
+                  <th class="freeze-header bg-slate-900 text-white font-bold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[160px]">Thứ 2</th>
+                  <th class="freeze-header bg-slate-900 text-white font-bold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[160px]">Thứ 3</th>
+                  <th class="freeze-header bg-slate-900 text-white font-bold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[160px]">Thứ 4</th>
+                  <th class="freeze-header bg-slate-900 text-white font-bold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[160px]">Thứ 5</th>
+                  <th class="freeze-header bg-slate-900 text-white font-bold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[160px]">Thứ 6</th>
+                  <th class="freeze-header bg-slate-900 text-white font-bold px-3 py-3.5 text-center border-b border-r border-slate-800 min-w-[160px]">Thứ 7</th>
+                  <th class="freeze-header bg-slate-900 text-white font-bold px-3 py-3.5 text-center border-b border-slate-800 min-w-[160px]">Chủ nhật</th>
+                </tr>
+              </thead>
+              <tbody id="admin-matrix-tbody" class="divide-y divide-slate-200 bg-white">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: XẾP LỚP THÔNG MINH -->
+        <div id="admin-tab-smart" class="admin-tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-100">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Xếp Lớp Thông Minh (Lịch 2 Buổi / Tuần)</h3>
+                <p class="text-xs text-slate-500 mt-1">
+                  Gợi ý các cặp 2 buổi/tuần còn trống toàn cục (chuẩn <strong>8 – 10 HV</strong> cho lớp nhóm, <strong>1 HV</strong> cho lớp 1-1) hoặc chọn thủ công 2 ca học.
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <label for="smart-course-select" class="text-xs font-bold text-slate-700">Khóa học:</label>
+                <select id="smart-course-select" onchange="renderSmartGrouping()"
+                  class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold text-slate-900 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </select>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Bộ lọc mục tiêu học phí (chọn nhiều):</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hệ thống lọc học viên theo các trạng thái học phí được tích chọn bên phải.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-emerald-200 cursor-pointer hover:bg-emerald-50/60 transition select-none">
+                  <input type="checkbox" value="Đã đóng học phí" checked onchange="renderSmartGrouping()"
+                    class="smart-tuition-filter w-4 h-4 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500" />
+                  <span class="text-xs font-bold text-emerald-800">Đã đóng học phí</span>
+                </label>
+
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-amber-200 cursor-pointer hover:bg-amber-50/60 transition select-none">
+                  <input type="checkbox" value="Đóng học thử 3 buổi" checked onchange="renderSmartGrouping()"
+                    class="smart-tuition-filter w-4 h-4 rounded text-amber-600 border-slate-300 focus:ring-amber-500" />
+                  <span class="text-xs font-bold text-amber-800">Đóng học thử 3 buổi</span>
+                </label>
+
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-300 cursor-pointer hover:bg-slate-100/70 transition select-none">
+                  <input type="checkbox" value="Chưa đóng" checked onchange="renderSmartGrouping()"
+                    class="smart-tuition-filter w-4 h-4 rounded text-slate-700 border-slate-300 focus:ring-slate-500" />
+                  <span class="text-xs font-bold text-slate-700">Chưa đóng</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-extrabold text-slate-800">Gợi Ý Cặp 2 Buổi / Tuần Trống Lịch</h4>
+                  <span id="smart-waiting-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">0 HV phù hợp</span>
+                </div>
+                <div id="smart-suggestions-list" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">+</span>
+                    <span>Chọn Lịch 2 Buổi & Danh Sách Học Viên</span>
+                  </h4>
+                  <span id="smart-default-sessions-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
+                    Tham khảo: 26 buổi
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Buổi 1 trong tuần <span class="text-rose-500">*</span></label>
+                    <select id="smart-slot-1" onchange="onSmartSlotChange()"
+                      class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Buổi 2 trong tuần <span class="text-rose-500">*</span></label>
+                    <select id="smart-slot-2" onchange="onSmartSlotChange()"
+                      class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <label class="text-xs font-bold text-slate-700">
+                      Học viên trùng cả 2 buổi (<span id="smart-selected-hv-count" class="text-emerald-700 font-extrabold">0</span> đã chọn)
+                    </label>
+                    <span id="smart-rule-hint" class="text-[11px] font-bold text-slate-500">Chuẩn: 8 – 10 học viên</span>
+                  </div>
+                  <div id="smart-candidate-students" class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-60 overflow-y-auto">
+                  </div>
+                </div>
+
+                <button type="button" onclick="openCreateClassModal()"
+                  class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                  <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                  <span>Mở lớp & Tạo bảng</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: QUẢN LÝ LỚP HỌC & BẢNG ĐIỂM DANH -->
+        <div id="admin-tab-classes" class="admin-tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Danh Sách Lớp Học Đang Mở</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Quản lý tên lớp, số buổi, xuất file Google Sheet độc lập <strong>[Tên lớp]_điểm danh</strong> vào thư mục Drive riêng hoặc mở bảng điểm danh trực tiếp.
+                </p>
+              </div>
+              <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 self-start sm:self-auto">
+                Tổng: <span id="classes-tab-count">0</span> lớp
+              </span>
+            </div>
+
+            <div id="classes-management-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            </div>
+          </div>
+
+          <div id="attendance-sheet-viewer" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border-2 border-emerald-500/30 space-y-4 animate-fade-in">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-200">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">BẢNG ĐIỂM DANH TRỰC TUYẾN</span>
+                  <h4 id="att-viewer-title" class="text-lg font-extrabold text-slate-900">--</h4>
+                </div>
+                <p id="att-viewer-subtitle" class="text-xs text-slate-500 mt-1">--</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportClassExcelXLS(activeViewingClassId)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                  <span>Xuất Excel (.xls)</span>
+                </button>
+                <button type="button" onclick="exportSingleClassGoogleSheet(activeViewingClassId)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                  <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                  <span>Tạo / Xuất Google Sheet riêng</span>
+                </button>
+                <button type="button" onclick="closeAttendanceViewer()"
+                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                  Đóng bảng
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="font-bold text-slate-700">Điểm danh:</span>
+                <span class="px-2 py-0.5 rounded font-bold" style="background:#d9ead3;color:#274e13;">CM = Có mặt</span>
+                <span class="px-2 py-0.5 rounded font-bold" style="background:#f4cccc;color:#990000;">VM = Vắng mặt</span>
+                <span class="text-slate-500">• Mặc định trống; HW & Chữa bài có thể nhập trực tiếp trên từng ô.</span>
+              </div>
+              <span class="text-[11px] font-semibold text-emerald-700">Tự động lưu mọi thay đổi</span>
+            </div>
+
+            <div class="freeze-container overflow-auto max-h-[600px] border border-slate-300 rounded-xl shadow-inner bg-white">
+              <table id="attendance-sheet-table" class="att-table text-xs w-max min-w-full">
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: QUẢN LÝ HỌC VIÊN & HỌC PHÍ -->
+        <div id="admin-tab-students" class="admin-tab-panel hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Quản Lý Học Viên & Trạng Thái Học Phí</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Chuyển đổi nhanh 3 trạng thái học phí, thêm học viên thủ công hoặc khôi phục dữ liệu mẫu.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openAddStudentModal()"
+                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                + Thêm học viên thủ công
+              </button>
+              <button type="button" onclick="exportStudentsCSV()"
+                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-sm transition">
+                Xuất CSV
+              </button>
+              <button type="button" onclick="confirmResetDemoData()"
+                class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 transition">
+                Khôi phục dữ liệu mẫu (40 HV + 1 lớp)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <input type="text" id="filter-student-search" oninput="renderStudentsTable()" placeholder="Tìm theo tên hoặc SĐT..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+            <select id="filter-student-course" onchange="renderStudentsTable()"
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+              <option value="ALL">Tất cả khóa học</option>
+            </select>
+
+            <select id="filter-student-status" onchange="renderStudentsTable()"
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+              <option value="ALL">Tất cả trạng thái lớp</option>
+              <option value="waiting">Chờ xếp lớp</option>
+              <option value="enrolled">Đã xếp lớp</option>
+            </select>
+
+            <select id="filter-student-tuition" onchange="renderStudentsTable()"
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+              <option value="ALL">Tất cả trạng thái học phí</option>
+              <option value="Đã đóng học phí">Đã đóng học phí</option>
+              <option value="Đóng học thử 3 buổi">Đóng học thử 3 buổi</option>
+              <option value="Chưa đóng">Chưa đóng</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse min-w-[960px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <th class="py-3.5 px-4">Học viên</th>
+                  <th class="py-3.5 px-4">Khóa đăng ký</th>
+                  <th class="py-3.5 px-4">Ngày bắt đầu</th>
+                  <th class="py-3.5 px-4">Khung giờ rảnh đã chọn</th>
+                  <th class="py-3.5 px-4">Trạng thái lớp</th>
+                  <th class="py-3.5 px-4">Trạng thái học phí</th>
+                  <th class="py-3.5 px-4 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="students-management-tbody" class="divide-y divide-slate-200 text-xs">
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- QUẢN LÝ HỒ SƠ GIÁO VIÊN VÀ HỌC SINH -->
+        <div id="profile-management-panel"
+          class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-6">
+
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">
+              Hồ Sơ Giáo Viên & Học Sinh Đạt Điểm Cao
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Tải ảnh lên Cloudinary và cập nhật thông tin hiển thị trên trang đăng ký.
+            </p>
+          </div>
+
+          <!-- THÔNG TIN GIÁO VIÊN -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+            <h4 class="font-extrabold text-slate-800">Thông tin giáo viên</h4>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input id="teacher-name-input"
+                type="text"
+                placeholder="Tên giáo viên"
+                class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+
+              <input id="teacher-title-input"
+                type="text"
+                placeholder="Chức danh, ví dụ: Giáo viên IELTS"
+                class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+
+              <textarea id="teacher-bio-input"
+                rows="3"
+                placeholder="Giới thiệu giáo viên"
+                class="md:col-span-2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+
+              <input id="teacher-experience-input"
+                type="text"
+                placeholder="Kinh nghiệm giảng dạy"
+                class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+
+              <input id="teacher-achievements-input"
+                type="text"
+                placeholder="Thành tích, chứng chỉ"
+                class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="teacher-image-file"
+                type="file"
+                accept="image/*"
+                class="text-sm">
+
+              <button type="button"
+                onclick="uploadTeacherImage()"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                Tải ảnh giáo viên
+              </button>
+
+              <span id="teacher-upload-status"
+                class="text-xs text-slate-500"></span>
+            </div>
+
+            <button type="button"
+              onclick="saveTeacherProfile()"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+              Lưu thông tin giáo viên
+            </button>
+          </div>
+
+          <!-- THÊM HỌC SINH -->
+          <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-4">
+            <h4 class="font-extrabold text-slate-800">Thêm học sinh đạt điểm cao</h4>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="achievement-student-name"
+                type="text"
+                placeholder="Tên học sinh"
+                class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+
+              <input id="achievement-student-score"
+                type="text"
+                placeholder="Điểm IELTS, ví dụ: 7.5"
+                class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+
+              <input id="achievement-student-note"
+                type="text"
+                placeholder="Nhận xét ngắn"
+                class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+            </div>
+
+            <input id="achievement-student-file"
+              type="file"
+              accept="image/*"
+              class="text-sm">
+
+            <button type="button"
+              onclick="addAchievementStudent()"
+              class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
+              Tải ảnh và thêm học sinh
+            </button>
+
+            <div id="achievement-students-list"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: CẤU HÌNH & GOOGLE SHEET -->
+        <div id="admin-tab-settings" class="admin-tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="shield-alert" class="w-5 h-5 text-emerald-600"></i>
+                  <span>Bảo Mật Admin Qua Vercel Environment Variables</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Mã nguồn HTML không lưu mật khẩu. Mật khẩu quản trị được kiểm tra phía máy chủ qua endpoint <code class="bg-slate-100 px-1 rounded font-mono text-slate-800">/api/son-admin-auth</code> và biến môi trường <code class="bg-slate-100 px-1 rounded font-mono text-slate-800">ADMIN_PASSWORD</code>.
+                </p>
+              </div>
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                API Endpoint: /api/son-admin-auth
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-slate-700 leading-relaxed">
+                <div class="font-extrabold text-slate-900">Cấu trúc thư mục an toàn cho repo nhiều dự án:</div>
+                <ul class="list-disc list-inside space-y-1">
+                  <li>Giao diện dự án này giữ nguyên tại: <code class="bg-white px-1.5 py-0.5 rounded border border-slate-300 font-mono">public/son/index.html</code></li>
+                  <li>File API đặt trong thư mục <code class="bg-white px-1.5 py-0.5 rounded border border-slate-300 font-mono">api/</code> ngoài cùng: <code class="bg-white px-1.5 py-0.5 rounded border border-slate-300 font-mono font-bold text-emerald-700">api/son-admin-auth.js</code></li>
+                  <li>Trong Vercel Project → <strong>Settings → Environment Variables</strong>, thêm biến <code class="bg-white px-1.5 py-0.5 rounded border border-slate-300 font-mono font-bold text-emerald-700">ADMIN_PASSWORD</code> rồi bấm <strong>Redeploy</strong>.</li>
+                </ul>
+              </div>
+
+              <div class="bg-slate-900 text-slate-100 rounded-xl p-4 text-[11px] font-mono overflow-x-auto space-y-2">
+                <div class="flex items-center justify-between text-emerald-300 font-sans font-bold text-xs">
+                  <span>Tệp api/son-admin-auth.js (đặt ở thư mục api/ gốc)</span>
+                  <button type="button" onclick="copyVercelAuthFunctionCode()" class="px-2.5 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-500">Sao chép mã</button>
+                </div>
+                <pre id="vercel-auth-code-content" class="leading-relaxed text-emerald-200">module.exports = function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ ok: false, message: 'Method Not Allowed' });
+  }
+  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const password = String(body.password || '').trim();
+  const envPassword = String(process.env.ADMIN_PASSWORD || '').trim();
+  if (!envPassword) {
+    return res.status(500).json({ ok: false, message: 'Chưa cấu hình ADMIN_PASSWORD trên Vercel.' });
+  }
+  if (password && password === envPassword) {
+    return res.status(200).json({ ok: true });
+  }
+  return res.status(401).json({ ok: false, message: 'Mật khẩu quản trị không chính xác.' });
+};</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Cấu Hình Danh Sách Khóa Học</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Các khóa có trạng thái <strong>"Đóng lớp"</strong> sẽ tự động ẩn khỏi Cổng Đăng Ký Học. Số buổi mặc định được tự động điền khi mở lớp.
+                </p>
+              </div>
+              <button type="button" onclick="addNewCourseConfig()"
+                class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                + Thêm khóa học mới
+              </button>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse min-w-[920px] text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                    <th class="py-3 px-3">ID Khóa</th>
+                    <th class="py-3 px-3">Tên khóa học (name)</th>
+                    <th class="py-3 px-3">Mô tả ngắn (desc)</th>
+                    <th class="py-3 px-3">Loại lớp</th>
+                    <th class="py-3 px-3 w-28">Số buổi mặc định</th>
+                    <th class="py-3 px-3 w-36">Trạng thái tuyển sinh</th>
+                    <th class="py-3 px-3 text-right w-20">Xóa</th>
+                  </tr>
+                </thead>
+                <tbody id="courses-config-tbody" class="divide-y divide-slate-200">
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-900 border-b border-slate-100 pb-3">Cấu Hình Tuyển Sinh & Quy Định</h3>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Ngày sớm nhất học viên có thể bắt đầu học (Câu 4)
+                </label>
+                <input type="date" id="setting-earliest-date"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Nội dung khóa học, quy định & học phí (Câu 6)
+                </label>
+                <textarea id="setting-policy-text" rows="10"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              </div>
+
+              <button type="button" onclick="saveAdminSettings()"
+                class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+                Lưu Cấu Hình Tuyển Sinh
+              </button>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-900 border-b border-slate-100 pb-3">Kết Nối Google Drive & Apps Script</h3>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Google Apps Script Web App URL (/exec)
+                </label>
+                <input type="url" id="setting-gsheet-url" placeholder="https://script.google.com/macros/s/.../exec"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Google Drive Folder ID (Thư mục lưu file điểm danh từng lớp)
+                </label>
+                <input type="text" id="setting-gdrive-folder-id" placeholder="Ví dụ: 1AbCdEfGhIjKlMnOpQrStUvWxYz"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                  Lấy chuỗi ID phía sau <code class="bg-slate-100 px-1 rounded">drive.google.com/drive/folders/</code>. Mỗi lớp mở mới sẽ tạo 1 file Spreadsheet riêng tên <strong>&lt;Tên lớp&gt;_điểm_danh</strong> bên trong thư mục này.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5">
+                <button type="button" onclick="saveAdminSettings()"
+                  class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+                  Lưu URL & Folder ID
+                </button>
+                <button type="button" onclick="testAppsScriptConnection()"
+                  class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                  Kiểm tra kết nối Apps Script
+                </button>
+              </div>
+
+              <div class="bg-slate-900 text-slate-100 rounded-xl p-4 text-[11px] font-mono overflow-x-auto space-y-2">
+                <div class="flex items-center justify-between text-emerald-300 font-sans font-bold text-xs">
+                  <span>Code.gs — Tạo file "&lt;Tên lớp&gt;_điểm_danh" trong Folder ID</span>
+                  <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-500">Sao chép mã</button>
+                </div>
+                <pre id="apps-script-code-content" class="leading-relaxed text-emerald-200 max-h-72 overflow-y-auto">function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', message: 'IELTS with Son API đang hoạt động' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var raw = e.postData && e.postData.contents ? e.postData.contents : '{}';
+    var data = JSON.parse(raw);
+
+    if (data.action === 'createClassSheet') {
+      var result = createStandaloneClassSheet(data);
+      return ContentService
+        .createTextOutput(JSON.stringify(result))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok', message: 'Đã đồng bộ dữ liệu tuyển sinh' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function createStandaloneClassSheet(data) {
+  var className = (data.className || 'Lop_IELTS').trim();
+  var fileName = className + '_điểm_danh';
+  var folderId = (data.folderId || '').trim();
+  var dates = data.dates || [];
+  var students = data.students || [];
+  var totalCols = dates.length > 0 ? dates.length : 26;
+
+  var ss = SpreadsheetApp.create(fileName);
+  var sheet = ss.getSheets()[0];
+  sheet.setName('Điểm danh');
+
+  if (folderId) {
+    var file = DriveApp.getFileById(ss.getId());
+    var folder = DriveApp.getFolderById(folderId);
+    file.moveTo(folder);
+  }
+
+  sheet.getRange(1, 1).setValue('Ngày học').setFontWeight('bold');
+  for (var i = 0; i &lt; totalCols; i++) {
+    sheet.getRange(1, i + 2).setValue(dates[i] || '').setFontWeight('bold').setHorizontalAlignment('center');
+  }
+
+  sheet.getRange(2, 1).setValue('Lesson').setFontWeight('bold');
+  sheet.getRange(3, 1).setValue('Recording').setFontWeight('bold');
+  sheet.getRange(4, 1).setValue('Deadlines').setFontWeight('bold');
+  for (var j = 0; j &lt; totalCols; j++) {
+    sheet.getRange(2, j + 2).setValue('Lesson ' + (j + 1)).setHorizontalAlignment('center');
+  }
+
+  sheet.setFrozenRows(4);
+  sheet.setFrozenColumns(1);
+  sheet.setColumnWidth(1, 240);
+
+  var cmVmRule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(['CM', 'VM'], true)
+    .setAllowInvalid(true)
+    .build();
+
+  var attRanges = [];
+  for (var k = 0; k &lt; students.length; k++) {
+    var st = students[k];
+    var startRow = 6 + k * 4;
+    var label = st.phone ? (st.name + ' - ' + st.phone) : st.name;
+
+    sheet.getRange(startRow, 1).setValue(label).setFontWeight('bold');
+    sheet.getRange(startRow + 1, 1).setValue('HW');
+    sheet.getRange(startRow + 2, 1).setValue('Chữa bài');
+
+    var attRange = sheet.getRange(startRow, 2, 1, totalCols);
+    attRange.setDataValidation(cmVmRule);
+    attRange.setHorizontalAlignment('center');
+    attRanges.push(attRange);
+  }
+
+  if (attRanges.length &gt; 0) {
+    var ruleCM = SpreadsheetApp.newConditionalFormatRule()
+      .whenTextEqualTo('CM')
+      .setBackground('#d9ead3')
+      .setFontColor('#274e13')
+      .setBold(true)
+      .setRanges(attRanges)
+      .build();
+
+    var ruleVM = SpreadsheetApp.newConditionalFormatRule()
+      .whenTextEqualTo('VM')
+      .setBackground('#f4cccc')
+      .setFontColor('#990000')
+      .setBold(true)
+      .setRanges(attRanges)
+      .build();
+
+    sheet.setConditionalFormatRules([ruleCM, ruleVM]);
+  }
+
+  return {
+    status: 'ok',
+    sheetUrl: ss.getUrl(),
+    sheetId: ss.getId(),
+    fileName: fileName
+  };
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>© 2026 <strong class="text-slate-700">IELTS with Son</strong> — Hệ Thống Tuyển Sinh & Xếp Lớp Thông Minh.</p>
+      <p>Đồng bộ lịch dạy 1 giáo viên trên toàn bộ hệ thống.</p>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT LOGIC TOÀN DIỆN                                              -->
+  <!-- ======================================================================= -->
+  <script>
+    const DAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+    const DAY_NAME_TO_JS_DAY = {
+      'Chủ nhật': 0,
+      'Thứ 2': 1,
+      'Thứ 3': 2,
+      'Thứ 4': 3,
+      'Thứ 5': 4,
+      'Thứ 6': 5,
+      'Thứ 7': 6
+    };
+
+    const TIME_SLOTS = [
+      '08h00 - 10h00',
+      '10h00 - 12h00',
+      '12h00 - 14h00',
+      '14h00 - 16h00',
+      '16h00 - 18h00',
+      '18h00 - 20h00',
+      '20h00 - 22h00'
+    ];
+
+    const TUITION_OPTIONS = [
+      'Đã đóng học phí',
+      'Đóng học thử 3 buổi',
+      'Chưa đóng'
+    ];
+
+    const STORAGE_KEY = 'ielts_with_son_v4_complete';
+    const ADMIN_SESSION_TOKEN_KEY = 'ielts_with_son_admin_session';
+
+    function isSessionAuthenticated() {
+      try {
+        return sessionStorage.getItem(ADMIN_SESSION_TOKEN_KEY) === 'verified';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setSessionAuthenticated(val) {
+      try {
+        if (val) {
+          sessionStorage.setItem(ADMIN_SESSION_TOKEN_KEY, 'verified');
+        } else {
+          sessionStorage.removeItem(ADMIN_SESSION_TOKEN_KEY);
+        }
+      } catch (e) {
+        console.error('Lỗi lưu phiên đăng nhập:', e);
+      }
+    }
+
+    function getDefaultCourses() {
+      return [
+        {
+          id: '4.0 - 5.5',
+          name: '4.0 - 5.5',
+          desc: 'Nền tảng vững chắc 4 kỹ năng • Lớp 8 – 10 HV • 2 buổi/tuần',
+          type: 'group',
+          defaultSessions: 26,
+          status: 'open'
+        },
+        {
+          id: '5.5 - 7.0',
+          name: '5.5 - 7.0',
+          desc: 'Chinh phục band 6.5–7.0+ • Lớp 8 – 10 HV • 2 buổi/tuần',
+          type: 'group',
+          defaultSessions: 26,
+          status: 'open'
+        },
+        {
+          id: '1-1',
+          name: '1-1',
+          desc: 'Kèm cá nhân hóa 1-1 với giáo viên • 2 buổi/tuần',
+          type: '1-1',
+          defaultSessions: 20,
+          status: 'open'
+        },
+        {
+          id: 'Cấp tốc 5.5 - 7.0',
+          name: 'Cấp tốc 5.5 - 7.0',
+          desc: 'Lộ trình tăng tốc về đích • Lớp 8 – 10 HV • 2 buổi/tuần',
+          type: 'group',
+          defaultSessions: 15,
+          status: 'open'
+        }
+      ];
+    }
+
+    function getDefaultEarliestDate() {
+      const d = new Date();
+      d.setDate(d.getDate() + 2);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getDefaultPolicyText() {
+      return `1. LỊCH HỌC & HÌNH THỨC GIẢNG DẠY:
+- Toàn bộ các khóa học tại IELTS with Son học cố định 2 buổi/tuần (mỗi buổi 2 tiếng) do giáo viên trực tiếp giảng dạy.
+- Sĩ số lớp nhóm tiêu chuẩn: 8 – 10 học viên/lớp; lớp 1-1 kèm riêng theo lộ trình cá nhân hóa.
+
+2. QUY ĐỊNH ĐIỂM DANH & BÀI TẬP VỀ NHÀ (HW):
+- Học viên tham gia đầy đủ các buổi học (CM = Có mặt, VM = Vắng mặt) và hoàn thành HW đúng Deadlines ghi trên bảng theo dõi lớp.
+- Khi nghỉ có phép báo trước ít nhất 4 tiếng, học viên được xem lại Recording và nhận tài liệu chữa bài đầy đủ.
+
+3. CHÍNH SÁCH HỌC PHÍ & HỌC THỬ:
+- Học viên có thể chọn đóng học thử 3 buổi đầu tiên trước khi hoàn tất học phí trọn khóa.
+- Học phí đã đóng được bảo lưu tối đa 03 tháng trong trường hợp bất khả kháng.`;
+    }
+
+    let appState = {
+      settings: {
+        earliestDate: getDefaultEarliestDate(),
+        policyText: getDefaultPolicyText(),
+        gsheetUrl: '',
+        gdriveFolderId: ''
+      },
+      courses: getDefaultCourses(),
+      students: [],
+      globalLocks: {},
+      classes: [],
+
+      // Hồ sơ giáo viên và học sinh đạt điểm cao
+      profile: {
+        teacher: {
+          name: 'IELTS with Son',
+          title: 'Giáo viên IELTS',
+          bio: '',
+          experience: '',
+          achievements: '',
+          image: ''
+        },
+        students: []
+      }
+
+    };
+
+    let selectedHomeCourse = '4.0 - 5.5';
+    let selectedHomeSlots = new Set();
+    let isAdminLoggedIn = isSessionAuthenticated();
+    let activeAdminTab = 'matrix';
+    let activeMatrixCourse = '4.0 - 5.5';
+    let activeViewingClassId = null;
+    let pendingClassCreation = null;
+
+    function makeSlotKey(day, time) {
+      return `${day}__${time}`;
+    }
+
+    function parseSlotKey(slotKey) {
+      const [day, time] = slotKey.split('__');
+      return { day, time };
+    }
+
+    function formatSlotLabel(slotKey) {
+      const { day, time } = parseSlotKey(slotKey);
+      return `${day} (${time})`;
+    }
+
+    function formatDateVN(isoDateStr) {
+      if (!isoDateStr) return '--/--/----';
+      const parts = isoDateStr.split('-');
+      if (parts.length !== 3) return isoDateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function generateClassDates(startDateIso, slotKeys, totalSessions) {
+      const count = Math.max(1, parseInt(totalSessions, 10) || 26);
+      const targetJsDays = new Set(
+        (slotKeys || []).map(sk => DAY_NAME_TO_JS_DAY[parseSlotKey(sk).day]).filter(v => v !== undefined)
+      );
+
+      let cursor = startDateIso ? new Date(startDateIso + 'T00:00:00') : new Date();
+      if (isNaN(cursor.getTime())) cursor = new Date();
+
+      const dates = [];
+      if (targetJsDays.size === 0) {
+        for (let i = 0; i < count; i++) {
+          const d = new Date(cursor);
+          d.setDate(cursor.getDate() + i * 3);
+          dates.push(formatDateVN(d.toISOString().split('T')[0]));
+        }
+        return dates;
+      }
+
+      let safety = 0;
+      while (dates.length < count && safety < 1500) {
+        if (targetJsDays.has(cursor.getDay())) {
+          const y = cursor.getFullYear();
+          const m = String(cursor.getMonth() + 1).padStart(2, '0');
+          const day = String(cursor.getDate()).padStart(2, '0');
+          dates.push(`${day}/${m}/${y}`);
+        }
+        cursor.setDate(cursor.getDate() + 1);
+        safety++;
+      }
+      return dates;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold leading-relaxed animate-fade-in ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3600);
+    }
+
+    function openConfirmModal({ title, message, okText = 'Xác nhận', onConfirm }) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title || 'Xác nhận thao tác';
+      document.getElementById('confirm-message').textContent = message || '';
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      okBtn.textContent = okText;
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Đã sao chép vào bộ nhớ tạm!') {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen để copy.', 'warning');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function generateSeedData() {
+      const earliest = getDefaultEarliestDate();
+      const students = [];
+
+      const namesPool = [
+        'Nguyễn Minh Anh', 'Trần Quốc Bảo', 'Lê Thu Hà', 'Phạm Hoàng Nam', 'Vũ Ngọc Linh',
+        'Đặng Tuấn Kiệt', 'Bùi Khánh Vy', 'Đỗ Gia Huy', 'Ngô Phương Thảo', 'Hoàng Đức Minh',
+        'Dương Bảo Trâm', 'Lý Quang Vinh', 'Phan Thanh Trúc', 'Trịnh Hải Đăng', 'Võ Mai Phương',
+        'Đinh Trọng Nghĩa', 'Tạ Kim Ngân', 'Hồ Anh Tuấn', 'Châu Ngọc Diệp', 'Lâm Nhật Minh',
+        'Mai Thảo Nhi', 'Kiều Văn Phong', 'Tô Khánh Linh', 'Đoàn Gia Bảo', 'Nghiêm Thùy Dương',
+        'Quách Thành Đạt', 'Phùng Minh Châu', 'Lương Hoài Nam', 'Trương Mỹ Hạnh', 'Vương Tiến Dũng',
+        'Nguyễn Hải Yến', 'Trần Hữu Phước', 'Lê Bảo Ngọc', 'Phạm Duy Khánh', 'Vũ Thanh Tâm',
+        'Đặng Minh Quân', 'Bùi Phương Anh', 'Đỗ Hoàng Long', 'Ngô Quỳnh Như', 'Hoàng Gia Linh'
+      ];
+
+      const phonesPool = [
+        '0912345601', '0987654302', '0905123403', '0938112204', '0979223305',
+        '0918334406', '0966445507', '0945556608', '0909667709', '0981778810',
+        '0913889911', '0972990012', '0934102013', '0961203014', '0948304015',
+        '0903405016', '0984506017', '0916607018', '0975708019', '0932809020',
+        '0968910121', '0941021222', '0907132323', '0989243424', '0915354525',
+        '0971465626', '0936576727', '0963687828', '0949798929', '0902809030',
+        '0983910231', '0919021332', '0977132433', '0939243534', '0965354635',
+        '0942465736', '0908576837', '0986687938', '0914798039', '0973809140'
+      ];
+
+      const demoClassSlots = [
+        makeSlotKey('Thứ 2', '18h00 - 20h00'),
+        makeSlotKey('Thứ 5', '18h00 - 20h00')
+      ];
+      const demoClassId = 'CLS-DEMO-01';
+      const demoClassStudentIds = [];
+
+      for (let i = 0; i < 9; i++) {
+        const stId = `HV-${1001 + i}`;
+        demoClassStudentIds.push(stId);
+        students.push({
+          id: stId,
+          name: namesPool[i],
+          phone: phonesPool[i],
+          course: '4.0 - 5.5',
+          startDate: earliest,
+          slots: [...demoClassSlots, makeSlotKey('Thứ 7', '08h00 - 10h00')],
+          tuitionStatus: i < 7 ? 'Đã đóng học phí' : 'Đóng học thử 3 buổi',
+          status: 'enrolled',
+          classId: demoClassId,
+          notes: 'Học viên lớp K01',
+          createdAt: new Date(Date.now() - (40 - i) * 3600000).toISOString()
+        });
+      }
+
+      const pairA = [
+        makeSlotKey('Thứ 3', '18h00 - 20h00'),
+        makeSlotKey('Thứ 6', '18h00 - 20h00')
+      ];
+      for (let i = 9; i < 19; i++) {
+        const extra = i % 2 === 0 ? makeSlotKey('Thứ 7', '10h00 - 12h00') : makeSlotKey('Chủ nhật', '14h00 - 16h00');
+        students.push({
+          id: `HV-${1001 + i}`,
+          name: namesPool[i],
+          phone: phonesPool[i],
+          course: '4.0 - 5.5',
+          startDate: earliest,
+          slots: [...pairA, extra],
+          tuitionStatus: i < 14 ? 'Đã đóng học phí' : (i < 17 ? 'Đóng học thử 3 buổi' : 'Chưa đóng'),
+          status: 'waiting',
+          classId: null,
+          notes: 'Mục tiêu đạt 5.5 trong 3 tháng',
+          createdAt: new Date(Date.now() - (40 - i) * 3600000).toISOString()
+        });
+      }
+
+      const pairB = [
+        makeSlotKey('Thứ 3', '20h00 - 22h00'),
+        makeSlotKey('Thứ 5', '20h00 - 22h00')
+      ];
+      for (let i = 19; i < 28; i++) {
+        const extra = i % 2 === 0 ? makeSlotKey('Thứ 7', '16h00 - 18h00') : makeSlotKey('Chủ nhật', '18h00 - 20h00');
+        students.push({
+          id: `HV-${1001 + i}`,
+          name: namesPool[i],
+          phone: phonesPool[i],
+          course: '5.5 - 7.0',
+          startDate: earliest,
+          slots: [...pairB, extra],
+          tuitionStatus: i < 24 ? 'Đã đóng học phí' : (i < 26 ? 'Đóng học thử 3 buổi' : 'Chưa đóng'),
+          status: 'waiting',
+          classId: null,
+          notes: 'Cần luyện kỹ Writing Task 2 & Speaking',
+          createdAt: new Date(Date.now() - (40 - i) * 3600000).toISOString()
+        });
+      }
+
+      const pairC = [
+        makeSlotKey('Thứ 4', '18h00 - 20h00'),
+        makeSlotKey('Chủ nhật', '18h00 - 20h00')
+      ];
+      for (let i = 28; i < 36; i++) {
+        students.push({
+          id: `HV-${1001 + i}`,
+          name: namesPool[i],
+          phone: phonesPool[i],
+          course: 'Cấp tốc 5.5 - 7.0',
+          startDate: earliest,
+          slots: [...pairC, makeSlotKey('Thứ 6', '20h00 - 22h00')],
+          tuitionStatus: i < 33 ? 'Đã đóng học phí' : 'Đóng học thử 3 buổi',
+          status: 'waiting',
+          classId: null,
+          notes: 'Thi gấp trong 2 tháng tới',
+          createdAt: new Date(Date.now() - (40 - i) * 3600000).toISOString()
+        });
+      }
+
+      const oneOnOneSlots = [
+        [makeSlotKey('Thứ 2', '10h00 - 12h00'), makeSlotKey('Thứ 4', '10h00 - 12h00')],
+        [makeSlotKey('Thứ 3', '14h00 - 16h00'), makeSlotKey('Thứ 6', '14h00 - 16h00')],
+        [makeSlotKey('Thứ 5', '08h00 - 10h00'), makeSlotKey('Thứ 7', '08h00 - 10h00')],
+        [makeSlotKey('Thứ 4', '20h00 - 22h00'), makeSlotKey('Chủ nhật', '10h00 - 12h00')]
+      ];
+      for (let i = 36; i < 40; i++) {
+        students.push({
+          id: `HV-${1001 + i}`,
+          name: namesPool[i],
+          phone: phonesPool[i],
+          course: '1-1',
+          startDate: earliest,
+          slots: oneOnOneSlots[i - 36],
+          tuitionStatus: i < 38 ? 'Đã đóng học phí' : 'Đóng học thử 3 buổi',
+          status: 'waiting',
+          classId: null,
+          notes: 'Học kèm 1-1 với giáo viên',
+          createdAt: new Date(Date.now() - (40 - i) * 3600000).toISOString()
+        });
+      }
+
+      const globalLocks = {};
+      demoClassSlots.forEach(sk => {
+        globalLocks[sk] = {
+          type: 'class',
+          classId: demoClassId,
+          className: 'IELTS 4.0-5.5 - K01',
+          course: '4.0 - 5.5'
+        };
+      });
+
+      const classes = [
+        {
+          id: demoClassId,
+          name: 'IELTS 4.0-5.5 - K01',
+          course: '4.0 - 5.5',
+          slots: [...demoClassSlots],
+          startDate: earliest,
+          sessionCount: 26,
+          studentIds: demoClassStudentIds,
+          sheetUrl: '',
+          records: {},
+          createdAt: new Date().toISOString()
+        }
+      ];
+
+      return { students, classes, globalLocks };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const cleanSettings = {
+            ...appState.settings,
+            ...(parsed.settings || {})
+          };
+          delete cleanSettings.adminPassword;
+
+          appState = {
+            ...appState,
+            ...parsed,
+            settings: cleanSettings,
+            courses: Array.isArray(parsed.courses) && parsed.courses.length > 0 ? parsed.courses : getDefaultCourses(),
+            students: parsed.students || [],
+            globalLocks: parsed.globalLocks || {},
+            classes: parsed.classes || []
+          };
+        } else {
+          const seed = generateSeedData();
+          appState.students = seed.students;
+          appState.classes = seed.classes;
+          appState.globalLocks = seed.globalLocks;
+          saveState();
+        }
+      } catch (e) {
+        console.error('Lỗi đọc dữ liệu:', e);
+        const seed = generateSeedData();
+        appState.students = seed.students;
+        appState.classes = seed.classes;
+        appState.globalLocks = seed.globalLocks;
+      }
+    }
+
+    function saveState() {
+      try {
+        if (appState.settings && 'adminPassword' in appState.settings) {
+          delete appState.settings.adminPassword;
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Lỗi lưu dữ liệu:', e);
+      }
+      updateGlobalHeaderStatus();
+    }
+
+    function updateGlobalHeaderStatus() {
+      const lockedCount = Object.keys(appState.globalLocks || {}).length;
+      const classCount = (appState.classes || []).length;
+      const desktopEl = document.getElementById('header-global-status-text');
+      const mobileEl = document.getElementById('header-global-status-mobile');
+      if (desktopEl) desktopEl.textContent = `Lịch giáo viên: ${classCount} lớp mở • ${lockedCount}/49 ca kín`;
+      if (mobileEl) mobileEl.textContent = `${lockedCount}/49 ca kín`;
+    }
+
+    function switchView(viewName) {
+      const homeSection = document.getElementById('view-home');
+      const adminSection = document.getElementById('view-admin');
+      const navHome = document.getElementById('nav-home');
+      const navAdmin = document.getElementById('nav-admin');
+
+      if (viewName === 'home') {
+        homeSection.classList.remove('hidden');
+        adminSection.classList.add('hidden');
+
+        navHome.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow';
+        navAdmin.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/70';
+
+        renderHomeView();
+      } else {
+        homeSection.classList.add('hidden');
+        adminSection.classList.remove('hidden');
+
+        navAdmin.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow';
+        navHome.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/70';
+
+        renderAdminView();
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // PHÂN HỆ 1: CỔNG ĐĂNG KÝ HỌC
+    function renderHomeView() {
+      const openCourses = (appState.courses || []).filter(c => c.status === 'open');
+      if (!openCourses.some(c => c.id === selectedHomeCourse)) {
+        selectedHomeCourse = openCourses.length > 0 ? openCourses[0].id : '';
+      }
+
+      const cardsContainer = document.getElementById('course-cards-container');
+      const totalAvailableSlots = 49 - Object.keys(appState.globalLocks || {}).length;
+
+      if (openCourses.length === 0) {
+        cardsContainer.innerHTML = `
+          <div class="col-span-full p-5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold text-center">
+            Hiện tại chưa có khóa học nào mở tuyển sinh. Vui lòng quay lại sau!
+          </div>
+        `;
+      } else {
+        cardsContainer.innerHTML = openCourses.map(course => {
+          const isSelected = course.id === selectedHomeCourse;
+          return `
+            <div onclick="selectHomeCourse('${course.id}')"
+              class="cursor-pointer rounded-2xl p-4 border-2 transition-all flex flex-col justify-between ${
+                isSelected
+                  ? 'border-emerald-600 bg-emerald-50/60 shadow-md ring-2 ring-emerald-500/20'
+                  : 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50/70'
+              }">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-base font-extrabold text-slate-900">${course.name}</h4>
+                  <span class="w-5 h-5 rounded-full flex items-center justify-center border ${
+                    isSelected ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white'
+                  }">
+                    ${isSelected ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed">${course.desc || ''}</p>
+              </div>
+              <div class="mt-4 pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+                <span class="text-slate-500 font-medium">Lịch trống giáo viên:</span>
+                <span class="font-extrabold ${totalAvailableSlots > 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                  ${totalAvailableSlots}/49 ca
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const earliestDate = appState.settings.earliestDate || getDefaultEarliestDate();
+      const dateInput = document.getElementById('reg-start-date');
+      dateInput.min = earliestDate;
+      if (!dateInput.value || dateInput.value < earliestDate) {
+        dateInput.value = earliestDate;
+      }
+      document.getElementById('display-earliest-date').textContent = formatDateVN(earliestDate);
+
+      for (const sk of Array.from(selectedHomeSlots)) {
+        if (appState.globalLocks[sk]) {
+          selectedHomeSlots.delete(sk);
+        }
+      }
+      document.getElementById('selected-slots-count').textContent = selectedHomeSlots.size;
+
+      const tbody = document.getElementById('home-schedule-tbody');
+      tbody.innerHTML = TIME_SLOTS.map(time => {
+        const cells = DAYS.map(day => {
+          const sk = makeSlotKey(day, time);
+          const lockInfo = appState.globalLocks[sk];
+          const isSelected = selectedHomeSlots.has(sk);
+
+          if (lockInfo) {
+            return `
+              <td class="p-1.5 border-r border-slate-200 bg-rose-50/70 text-center align-middle">
+                <div class="w-full py-2.5 px-2 rounded-lg bg-rose-100/90 border border-rose-200 text-rose-700 font-extrabold text-[11px] tracking-wide select-none cursor-not-allowed">
+                  LỊCH KÍN
+                </div>
+              </td>
+            `;
+          }
+
+          return `
+            <td class="p-1.5 border-r border-slate-200 text-center align-middle">
+              <button type="button" onclick="toggleHomeSlot('${sk}')"
+                class="w-full py-2.5 px-2 rounded-lg text-xs font-bold border transition-all ${
+                  isSelected
+                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm scale-[0.99]'
+                    : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200 hover:border-emerald-300'
+                }">
+                ${isSelected ? '✓ Đã chọn' : 'Trống'}
+              </button>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="freeze-col bg-slate-100 font-bold text-slate-800 px-3 py-3 border-r border-slate-200 whitespace-nowrap text-xs">
+              ${time}
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function selectHomeCourse(courseId) {
+      selectedHomeCourse = courseId;
+      renderHomeView();
+    }
+
+    function toggleHomeSlot(slotKey) {
+      if (appState.globalLocks[slotKey]) {
+        showToast('Khung giờ này đã kín lịch của giáo viên.', 'warning');
+        renderHomeView();
+        return;
+      }
+      if (selectedHomeSlots.has(slotKey)) {
+        selectedHomeSlots.delete(slotKey);
+      } else {
+        selectedHomeSlots.add(slotKey);
+      }
+      renderHomeView();
+    }
+
+    function openPolicyModal() {
+      const contentEl = document.getElementById('policy-modal-content');
+      contentEl.textContent = appState.settings.policyText || getDefaultPolicyText();
+      const modal = document.getElementById('policy-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePolicyModal() {
+      const modal = document.getElementById('policy-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function acceptPolicyFromModal() {
+      const cb = document.getElementById('reg-agree-policy');
+      if (cb) cb.checked = true;
+      closePolicyModal();
+      showToast('Bạn đã xác nhận đọc nội dung khóa học, quy định & học phí.', 'success');
+    }
+
+    function isValidVietnamesePhone(phone) {
+      const cleaned = (phone || '').replace(/[\s.\-()]/g, '');
+      return /^(0|\+84)(3|5|7|8|9)[0-9]{8}$/.test(cleaned);
+    }
+
+    function handleRegistrationSubmit(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('reg-name').value.trim();
+      const phoneRaw = document.getElementById('reg-phone').value.trim();
+      const startDate = document.getElementById('reg-start-date').value;
+      const agreed = document.getElementById('reg-agree-policy').checked;
+      const notes = document.getElementById('reg-notes').value.trim();
+      const earliestDate = appState.settings.earliestDate || getDefaultEarliestDate();
+
+      if (!name) {
+        showToast('Vui lòng nhập Tên của bạn (Câu 1).', 'warning');
+        return;
+      }
+      if (!isValidVietnamesePhone(phoneRaw)) {
+        showToast('SĐT/Zalo chưa đúng định dạng số Việt Nam (VD: 0912345678).', 'error');
+        return;
+      }
+      if (!selectedHomeCourse) {
+        showToast('Vui lòng chọn Khóa học bạn muốn đăng ký (Câu 3).', 'warning');
+        return;
+      }
+      if (!startDate || startDate < earliestDate) {
+        showToast(`Ngày bắt đầu phải từ ${formatDateVN(earliestDate)} trở đi.`, 'warning');
+        return;
+      }
+      if (selectedHomeSlots.size === 0) {
+        showToast('Vui lòng chọn ít nhất 1 khung giờ rảnh trong bảng lịch (Câu 5).', 'warning');
+        return;
+      }
+      if (!agreed) {
+        showToast('Vui lòng tích xác nhận đã đọc nội dung khóa học, quy định & học phí (Câu 6).', 'warning');
+        return;
+      }
+
+      const courseObj = appState.courses.find(c => c.id === selectedHomeCourse);
+      const courseName = courseObj ? courseObj.name : selectedHomeCourse;
+      const chosenSlots = Array.from(selectedHomeSlots);
+
+      const newStudent = {
+        id: 'HV-' + Date.now().toString().slice(-6),
+        name,
+        phone: phoneRaw.replace(/[\s.\-()]/g, ''),
+        course: selectedHomeCourse,
+        startDate,
+        slots: chosenSlots,
+        tuitionStatus: 'Chưa đóng',
+        status: 'waiting',
+        classId: null,
+        notes,
+        createdAt: new Date().toISOString()
+      };
+
+      appState.students.unshift(newStudent);
+      saveState();
+
+      const webhookUrl = (appState.settings.gsheetUrl || '').trim();
+      if (webhookUrl) {
+        fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'newRegistration',
+            student: newStudent,
+            courseName
+          })
+        }).catch(err => console.warn('Không thể gửi webhook đăng ký:', err));
+      }
+
+      document.getElementById('registration-form').classList.add('hidden');
+      const receiptEl = document.getElementById('registration-receipt');
+      receiptEl.classList.remove('hidden');
+
+      document.getElementById('receipt-details').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-slate-200">
+          <div><span class="text-slate-500">Mã hồ sơ:</span> <strong class="text-slate-900">${newStudent.id}</strong></div>
+          <div><span class="text-slate-500">Khóa học:</span> <strong class="text-emerald-700">${courseName}</strong></div>
+          <div><span class="text-slate-500">Học viên:</span> <strong class="text-slate-900">${newStudent.name}</strong></div>
+          <div><span class="text-slate-500">SĐT / Zalo:</span> <strong class="text-slate-900">${newStudent.phone}</strong></div>
+          <div><span class="text-slate-500">Ngày có thể bắt đầu:</span> <strong class="text-slate-900">${formatDateVN(newStudent.startDate)}</strong></div>
+          <div><span class="text-slate-500">Trạng thái:</span> <strong class="text-amber-700">Chờ giáo viên xếp lớp</strong></div>
+        </div>
+        <div>
+          <div class="text-slate-500 mb-1.5">Các khung giờ rảnh đã đăng ký (${chosenSlots.length} ca):</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${chosenSlots.map(sk => `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold text-xs">${formatSlotLabel(sk)}</span>`).join('')}
+          </div>
+        </div>
+        ${notes ? `<div class="pt-2 border-t border-slate-200"><span class="text-slate-500">Ghi chú thêm:</span> <span class="text-slate-800 font-medium">${notes}</span></div>` : ''}
+      `;
+
+      receiptEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Đăng ký khóa học thành công!', 'success');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetRegistrationForm() {
+      document.getElementById('registration-form').reset();
+      selectedHomeSlots.clear();
+      document.getElementById('registration-receipt').classList.add('hidden');
+      document.getElementById('registration-form').classList.remove('hidden');
+      renderHomeView();
+    }
+
+    // PHÂN HỆ 2: TRANG QUẢN TRỊ ADMIN
+    function toggleAdminLoginPasswordVisibility() {
+      const input = document.getElementById('admin-password-input');
+      const icon = document.getElementById('admin-login-eye-icon');
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (icon) {
+        icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    async function handleAdminLogin(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById('admin-password-input');
+      const submitBtn = document.getElementById('admin-login-submit-btn');
+      const pass = (inputEl.value || '').trim();
+      if (!pass) return;
+
+      const originalBtnHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Đang xác thực với Vercel...</span>';
+
+      try {
+        const response = await fetch('/api/son-admin-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pass })
+        });
+
+        const rawText = await response.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          data = null;
+        }
+
+        if (response.status === 404) {
+          showToast('Lỗi 404: Chưa tìm thấy api/son-admin-auth.js ở thư mục api/ gốc trên Vercel.', 'error');
+          return;
+        }
+
+        if (response.ok && data && data.ok) {
+          isAdminLoggedIn = true;
+          setSessionAuthenticated(true);
+          inputEl.value = '';
+          inputEl.type = 'password';
+          renderAdminView();
+          showToast('Xác thực thành công qua Vercel Environment Variable!', 'success');
+        } else {
+          const detailMsg = (data && data.message)
+            ? data.message
+            : `Lỗi máy chủ (HTTP ${response.status}). Kiểm tra Logs của Function /api/son-admin-auth trên Vercel.`;
+          showToast(detailMsg, 'error');
+        }
+      } catch (err) {
+        console.error('Lỗi xác thực Admin:', err);
+        showToast('Không thể kết nối tới /api/son-admin-auth: ' + (err.message || 'Network Error'), 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function handleAdminLogout() {
+      isAdminLoggedIn = false;
+      setSessionAuthenticated(false);
+      renderAdminView();
+      showToast('Đã đăng xuất khỏi trang Admin.', 'info');
+    }
+
+    function renderAdminView() {
+      const loginBox = document.getElementById('admin-login-box');
+      const dashboard = document.getElementById('admin-dashboard');
+
+      if (!isAdminLoggedIn) {
+        loginBox.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      loginBox.classList.add('hidden');
+      dashboard.classList.remove('hidden');
+      renderProfileAdmin();
+
+      const waitingCount = appState.students.filter(s => s.status === 'waiting').length;
+      const totalCount = appState.students.length;
+      const activeClassesCount = appState.classes.length;
+      const globalLockedCount = Object.keys(appState.globalLocks || {}).length;
+      const paidCount = appState.students.filter(s => s.tuitionStatus === 'Đã đóng học phí').length;
+      const trialCount = appState.students.filter(s => s.tuitionStatus === 'Đóng học thử 3 buổi').length;
+
+      document.getElementById('kpi-waiting-students').textContent = waitingCount;
+      document.getElementById('kpi-total-students-sub').textContent = `Tổng ${totalCount} học viên`;
+      document.getElementById('kpi-active-classes').textContent = activeClassesCount;
+      document.getElementById('kpi-global-locked').textContent = globalLockedCount;
+      document.getElementById('kpi-paid-students').textContent = paidCount;
+      document.getElementById('kpi-trial-students-sub').textContent = `${trialCount} đóng học thử 3 buổi`;
+
+      const syncBadge = document.getElementById('admin-sync-badge');
+      if ((appState.settings.gsheetUrl || '').trim()) {
+        syncBadge.textContent = 'Đã kết nối Google Apps Script';
+        syncBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else {
+        syncBadge.textContent = 'Lưu trữ trình duyệt (Local)';
+        syncBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200';
+      }
+
+      switchAdminTab(activeAdminTab);
+    }
+
+    function switchAdminTab(tabName) {
+      activeAdminTab = tabName;
+      const tabs = ['matrix', 'smart', 'classes', 'students', 'settings'];
+
+      tabs.forEach(t => {
+        const btn = document.getElementById(`admin-tab-btn-${t}`);
+        const panel = document.getElementById(`admin-tab-${t}`);
+        if (!btn || !panel) return;
+
+        if (t === tabName) {
+          btn.className = 'admin-tab-btn shrink-0 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white shadow-sm transition';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'admin-tab-btn shrink-0 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition';
+          panel.classList.add('hidden');
+        }
+      });
+
+      if (tabName === 'matrix') renderAdminMatrix();
+      if (tabName === 'smart') renderSmartGrouping();
+      if (tabName === 'classes') renderClassesTab();
+      if (tabName === 'students') renderStudentsTable();
+      if (tabName === 'settings') renderSettingsTab();
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // TAB 1: BẢNG TUYỂN SINH THEO KHÓA
+    function renderAdminMatrix() {
+      const courses = appState.courses || [];
+      if (!courses.some(c => c.id === activeMatrixCourse) && courses.length > 0) {
+        activeMatrixCourse = courses[0].id;
+      }
+
+      const tabsContainer = document.getElementById('admin-matrix-course-tabs');
+      tabsContainer.innerHTML = courses.map(c => {
+        const countWaiting = appState.students.filter(s => s.status === 'waiting' && s.course === c.id).length;
+        const isActive = c.id === activeMatrixCourse;
+        return `
+          <button type="button" onclick="selectAdminMatrixCourse('${c.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center gap-2 ${
+              isActive
+                ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+            }">
+            <span>${c.name}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] ${
+              isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+            }">${countWaiting} HV</span>
+          </button>
+        `;
+      }).join('');
+
+      const tbody = document.getElementById('admin-matrix-tbody');
+      tbody.innerHTML = TIME_SLOTS.map(time => {
+        const cells = DAYS.map(day => {
+          const sk = makeSlotKey(day, time);
+          const lockInfo = appState.globalLocks[sk];
+
+          if (lockInfo) {
+            const isClassLock = lockInfo.type === 'class';
+            return `
+              <td class="p-2.5 border-r border-slate-200 bg-rose-50/80 align-top">
+                <div class="rounded-xl p-2.5 bg-rose-100/90 border border-rose-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-800">LỊCH KÍN</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-200 text-rose-900">Toàn cục</span>
+                  </div>
+                  <div class="text-[11px] font-bold text-rose-950 leading-snug">
+                    ${isClassLock ? `Lớp: ${lockInfo.className} (${lockInfo.course})` : 'Khóa lịch thủ công'}
+                  </div>
+                  ${isClassLock
+                    ? `<button type="button" onclick="switchAdminTab('classes')"
+                        class="w-full py-1.5 px-2 rounded-lg bg-white hover:bg-rose-50 text-rose-800 border border-rose-300 font-bold text-[10px] transition">
+                        Xem lớp đang mở →
+                      </button>`
+                    : `<button type="button" onclick="toggleManualGlobalLock('${sk}')"
+                        class="w-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] transition">
+                        Mở lại lịch
+                      </button>`
+                  }
+                </div>
+              </td>
+            `;
+          }
+
+          const waitingHere = appState.students.filter(
+            s => s.status === 'waiting' && s.course === activeMatrixCourse && (s.slots || []).includes(sk)
+          );
+
+          const studentItems = waitingHere.map(st => {
+            let dotColor = 'bg-slate-400';
+            if (st.tuitionStatus === 'Đã đóng học phí') dotColor = 'bg-emerald-500';
+            if (st.tuitionStatus === 'Đóng học thử 3 buổi') dotColor = 'bg-amber-500';
+
+            return `
+              <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px]">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}" title="${st.tuitionStatus}"></span>
+                  <span class="font-bold text-slate-800 truncate">${st.name}</span>
+                </div>
+                <span class="text-[10px] text-slate-500 font-mono shrink-0">${st.phone}</span>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <td class="p-2.5 border-r border-slate-200 align-top bg-white hover:bg-slate-50/60 transition">
+              <div class="flex flex-col justify-between h-full min-h-[100px] gap-2">
+                <div class="space-y-1">
+                  ${waitingHere.length > 0
+                    ? `<div class="text-[10px] font-bold text-emerald-700 mb-1">${waitingHere.length} HV đăng ký:</div>${studentItems}`
+                    : `<div class="text-[11px] text-slate-400 italic py-2 text-center">Chưa có HV đăng ký</div>`
+                  }
+                </div>
+                <button type="button" onclick="toggleManualGlobalLock('${sk}')"
+                  class="w-full py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-rose-600 text-slate-700 hover:text-white font-bold text-[10px] border border-slate-200 hover:border-rose-600 transition">
+                  Khóa lịch (Lịch kín)
+                </button>
+              </div>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="freeze-col bg-slate-100 font-extrabold text-slate-800 px-3 py-3 border-r border-slate-200 whitespace-nowrap align-top">
+              ${time}
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function selectAdminMatrixCourse(courseId) {
+      activeMatrixCourse = courseId;
+      renderAdminMatrix();
+    }
+
+    function toggleManualGlobalLock(slotKey) {
+      const existing = appState.globalLocks[slotKey];
+      if (existing) {
+        if (existing.type === 'class') {
+          showToast(`Ca này đang thuộc lớp "${existing.className}". Vui lòng hủy lớp ở Tab 3 để mở lại lịch.`, 'warning');
+          return;
+        }
+        delete appState.globalLocks[slotKey];
+        saveState();
+        renderAdminMatrix();
+        showToast(`Đã mở lại lịch ca ${formatSlotLabel(slotKey)} trên toàn bộ các khóa.`, 'success');
+      } else {
+        appState.globalLocks[slotKey] = {
+          type: 'manual',
+          classId: null,
+          className: 'Khóa thủ công',
+          course: activeMatrixCourse
+        };
+        saveState();
+        renderAdminMatrix();
+        showToast(`Đã khóa lịch ca ${formatSlotLabel(slotKey)} trên toàn bộ các khóa.`, 'info');
+      }
+    }
+
+    // TAB 2: XẾP LỚP THÔNG MINH
+    function getSelectedTuitionFilters() {
+      const checkboxes = document.querySelectorAll('.smart-tuition-filter:checked');
+      return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    function renderSmartGrouping() {
+      const courseSelect = document.getElementById('smart-course-select');
+      const courses = appState.courses || [];
+      const prevCourse = courseSelect.value;
+
+      courseSelect.innerHTML = courses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      if (courses.some(c => c.id === prevCourse)) {
+        courseSelect.value = prevCourse;
+      } else if (courses.length > 0) {
+        courseSelect.value = courses[0].id;
+      }
+
+      const selectedCourseId = courseSelect.value;
+      const courseObj = courses.find(c => c.id === selectedCourseId) || { id: selectedCourseId, name: selectedCourseId, type: 'group', defaultSessions: 26 };
+      const isOneOnOne = courseObj.type === '1-1' || courseObj.id === '1-1';
+      const allowedTuitions = getSelectedTuitionFilters();
+
+      document.getElementById('smart-default-sessions-badge').textContent = `Tham khảo: ${courseObj.defaultSessions || 26} buổi`;
+      document.getElementById('smart-rule-hint').textContent = isOneOnOne
+        ? 'Chuẩn lớp 1-1: 1 học viên (2 buổi/tuần)'
+        : 'Chuẩn lớp nhóm: 8 – 10 học viên (2 buổi/tuần)';
+
+      const filteredWaiting = appState.students.filter(
+        s => s.status === 'waiting' && s.course === selectedCourseId && allowedTuitions.includes(s.tuitionStatus)
+      );
+
+      document.getElementById('smart-waiting-count-badge').textContent = `${filteredWaiting.length} HV phù hợp`;
+
+      const freeSlots = [];
+      DAYS.forEach(day => {
+        TIME_SLOTS.forEach(time => {
+          const sk = makeSlotKey(day, time);
+          if (!appState.globalLocks[sk]) {
+            freeSlots.push(sk);
+          }
+        });
+      });
+
+      const slot1Select = document.getElementById('smart-slot-1');
+      const slot2Select = document.getElementById('smart-slot-2');
+      const prevS1 = slot1Select.value;
+      const prevS2 = slot2Select.value;
+
+      const optionsHtml = `<option value="">-- Chọn ca học trống --</option>` +
+        freeSlots.map(sk => `<option value="${sk}">${formatSlotLabel(sk)}</option>`).join('');
+      slot1Select.innerHTML = optionsHtml;
+      slot2Select.innerHTML = optionsHtml;
+
+      if (freeSlots.includes(prevS1)) slot1Select.value = prevS1;
+      if (freeSlots.includes(prevS2)) slot2Select.value = prevS2;
+
+      const pairs = [];
+      for (let i = 0; i < freeSlots.length; i++) {
+        for (let j = i + 1; j < freeSlots.length; j++) {
+          const s1 = freeSlots[i];
+          const s2 = freeSlots[j];
+          if (parseSlotKey(s1).day === parseSlotKey(s2).day) continue;
+
+          const matched = filteredWaiting.filter(st => (st.slots || []).includes(s1) && (st.slots || []).includes(s2));
+          if (matched.length > 0) {
+            const isIdeal = isOneOnOne ? matched.length >= 1 : (matched.length >= 8 && matched.length <= 10);
+            pairs.push({ s1, s2, matched, isIdeal });
+          }
+        }
+      }
+
+      pairs.sort((a, b) => {
+        if (a.isIdeal !== b.isIdeal) return a.isIdeal ? -1 : 1;
+        return b.matched.length - a.matched.length;
+      });
+
+      const suggestionsList = document.getElementById('smart-suggestions-list');
+      if (pairs.length === 0) {
+        suggestionsList.innerHTML = `
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">
+            Chưa có cặp 2 buổi/tuần nào có học viên trùng lịch theo bộ lọc hiện tại. Bạn có thể chọn thủ công 2 ca học bên phải.
+          </div>
+        `;
+      } else {
+        suggestionsList.innerHTML = pairs.slice(0, 15).map(p => {
+          const count = p.matched.length;
+          const badgeClass = p.isIdeal
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+            : 'bg-amber-100 text-amber-800 border-amber-300';
+          const statusLabel = isOneOnOne
+            ? 'Đủ điều kiện mở 1-1'
+            : (count >= 8 && count <= 10 ? 'Đạt chuẩn 8–10 HV' : (count > 10 ? `${count} HV (Chọn tối đa 10)` : `Thiếu ${8 - count} HV để đủ 8`));
+
+          return `
+            <div onclick="applySmartPair('${p.s1}', '${p.s2}')"
+              class="cursor-pointer p-3.5 rounded-xl border transition-all bg-white hover:bg-emerald-50/50 border-slate-200 hover:border-emerald-400 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border ${badgeClass}">
+                  ${count} HV • ${statusLabel}
+                </span>
+                <span class="text-[11px] font-bold text-emerald-700">Chọn cặp này →</span>
+              </div>
+              <div class="mt-2 text-xs font-extrabold text-slate-900">
+                1) ${formatSlotLabel(p.s1)} <br/>
+                2) ${formatSlotLabel(p.s2)}
+              </div>
+              <div class="mt-1.5 text-[11px] text-slate-500 truncate">
+                HV: ${p.matched.slice(0, 4).map(m => m.name).join(', ')}${count > 4 ? ` +${count - 4} bạn khác` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      onSmartSlotChange();
+    }
+
+    function applySmartPair(s1, s2) {
+      document.getElementById('smart-slot-1').value = s1;
+      document.getElementById('smart-slot-2').value = s2;
+      onSmartSlotChange();
+    }
+
+    function onSmartSlotChange() {
+      const selectedCourseId = document.getElementById('smart-course-select').value;
+      const courseObj = (appState.courses || []).find(c => c.id === selectedCourseId) || { type: 'group' };
+      const isOneOnOne = courseObj.type === '1-1' || courseObj.id === '1-1';
+      const maxSelect = isOneOnOne ? 1 : 10;
+
+      const s1 = document.getElementById('smart-slot-1').value;
+      const s2 = document.getElementById('smart-slot-2').value;
+      const allowedTuitions = getSelectedTuitionFilters();
+      const container = document.getElementById('smart-candidate-students');
+
+      if (!s1 || !s2) {
+        container.innerHTML = `<div class="p-4 text-xs text-slate-400 text-center">Vui lòng chọn đủ Buổi 1 và Buổi 2 để lọc danh sách học viên trùng lịch.</div>`;
+        document.getElementById('smart-selected-hv-count').textContent = '0';
+        return;
+      }
+
+      if (s1 === s2 || parseSlotKey(s1).day === parseSlotKey(s2).day) {
+        container.innerHTML = `<div class="p-4 text-xs text-rose-600 font-semibold text-center">Buổi 1 và Buổi 2 phải nằm ở 2 ngày khác nhau trong tuần.</div>`;
+        document.getElementById('smart-selected-hv-count').textContent = '0';
+        return;
+      }
+
+      const candidates = appState.students.filter(
+        st => st.status === 'waiting' &&
+          st.course === selectedCourseId &&
+          allowedTuitions.includes(st.tuitionStatus) &&
+          (st.slots || []).includes(s1) &&
+          (st.slots || []).includes(s2)
+      );
+
+      if (candidates.length === 0) {
+        container.innerHTML = `<div class="p-4 text-xs text-slate-400 text-center">Không có học viên nào đăng ký đồng thời cả 2 khung giờ này.</div>`;
+        document.getElementById('smart-selected-hv-count').textContent = '0';
+        return;
+      }
+
+      container.innerHTML = candidates.map((st, idx) => {
+        const autoChecked = idx < maxSelect;
+        let badgeColor = 'bg-slate-100 text-slate-700';
+        if (st.tuitionStatus === 'Đã đóng học phí') badgeColor = 'bg-emerald-100 text-emerald-800';
+        if (st.tuitionStatus === 'Đóng học thử 3 buổi') badgeColor = 'bg-amber-100 text-amber-800';
+
+        return `
+          <label class="flex items-center justify-between gap-3 p-3 hover:bg-slate-50 cursor-pointer select-none">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" value="${st.id}" ${autoChecked ? 'checked' : ''} onchange="updateSmartSelectedCount()"
+                class="smart-student-cb w-4 h-4 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500" />
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${st.name}</div>
+                <div class="text-[11px] text-slate-500 font-mono">${st.phone} • Bắt đầu: ${formatDateVN(st.startDate)}</div>
+              </div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeColor}">
+              ${st.tuitionStatus}
+            </span>
+          </label>
+        `;
+      }).join('');
+
+      updateSmartSelectedCount();
+    }
+
+    function updateSmartSelectedCount() {
+      const checked = document.querySelectorAll('.smart-student-cb:checked');
+      document.getElementById('smart-selected-hv-count').textContent = checked.length;
+    }
+
+    function openCreateClassModal() {
+      const selectedCourseId = document.getElementById('smart-course-select').value;
+      const courseObj = (appState.courses || []).find(c => c.id === selectedCourseId) || { id: selectedCourseId, name: selectedCourseId, type: 'group', defaultSessions: 26 };
+      const isOneOnOne = courseObj.type === '1-1' || courseObj.id === '1-1';
+      const s1 = document.getElementById('smart-slot-1').value;
+      const s2 = document.getElementById('smart-slot-2').value;
+      const selectedIds = Array.from(document.querySelectorAll('.smart-student-cb:checked')).map(cb => cb.value);
+
+      if (!s1 || !s2 || parseSlotKey(s1).day === parseSlotKey(s2).day) {
+        showToast('Vui lòng chọn 2 buổi học ở 2 ngày khác nhau trong tuần.', 'warning');
+        return;
+      }
+      if (appState.globalLocks[s1] || appState.globalLocks[s2]) {
+        showToast('Một trong hai ca học vừa bị khóa lịch. Vui lòng chọn ca khác.', 'error');
+        renderSmartGrouping();
+        return;
+      }
+      if (selectedIds.length === 0) {
+        showToast('Vui lòng chọn ít nhất 1 học viên để mở lớp.', 'warning');
+        return;
+      }
+      if (isOneOnOne && selectedIds.length > 1) {
+        showToast('Lớp 1-1 chỉ nhận tối đa 1 học viên.', 'warning');
+        return;
+      }
+      if (!isOneOnOne && selectedIds.length > 10) {
+        showToast('Lớp nhóm chỉ nhận tối đa 10 học viên.', 'warning');
+        return;
+      }
+
+      const sameCourseCount = appState.classes.filter(c => c.course === selectedCourseId).length + 1;
+      const suggestedName = `IELTS ${courseObj.name} - K${String(sameCourseCount).padStart(2, '0')}`;
+      const defaultSessions = courseObj.defaultSessions || (isOneOnOne ? 20 : 26);
+
+      pendingClassCreation = {
+        courseId: selectedCourseId,
+        courseName: courseObj.name,
+        slots: [s1, s2],
+        studentIds: selectedIds
+      };
+
+      document.getElementById('modal-cls-course-label').textContent = courseObj.name;
+      document.getElementById('modal-cls-count-label').textContent = selectedIds.length;
+      document.getElementById('modal-cls-schedule-label').textContent = `${formatSlotLabel(s1)} & ${formatSlotLabel(s2)}`;
+
+      const nameInput = document.getElementById('modal-cls-name');
+      nameInput.value = suggestedName;
+      document.getElementById('modal-cls-filename-preview').textContent = `${suggestedName}_điểm_danh`;
+      nameInput.oninput = () => {
+        const val = nameInput.value.trim() || 'Tên lớp';
+        document.getElementById('modal-cls-filename-preview').textContent = `${val}_điểm_danh`;
+      };
+
+      document.getElementById('modal-cls-start-date').value = appState.settings.earliestDate || getDefaultEarliestDate();
+      const sessionsInput = document.getElementById('modal-cls-sessions');
+      sessionsInput.value = defaultSessions;
+      document.getElementById('modal-cls-sessions-hint').textContent = `Số buổi tham khảo của khóa ${courseObj.name}: ${defaultSessions} buổi (có thể chỉnh sửa)`;
+
+      const hasScriptUrl = Boolean((appState.settings.gsheetUrl || '').trim());
+      const exportCb = document.getElementById('modal-cls-export-gsheet');
+      exportCb.checked = hasScriptUrl;
+      document.getElementById('modal-cls-gsheet-status-hint').textContent = hasScriptUrl
+        ? `Sẽ tạo file "${suggestedName}_điểm_danh" trong Google Drive Folder đã cấu hình.`
+        : 'Chưa nhập Apps Script URL ở Tab 5 — bạn vẫn có thể xuất Google Sheet bất cứ lúc nào sau khi cấu hình.';
+
+      const modal = document.getElementById('create-class-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCreateClassModal() {
+      const modal = document.getElementById('create-class-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingClassCreation = null;
+    }
+
+    async function confirmCreateClassModal(event) {
+      event.preventDefault();
+      if (!pendingClassCreation) return;
+
+      const className = document.getElementById('modal-cls-name').value.trim();
+      const startDate = document.getElementById('modal-cls-start-date').value;
+      const sessionCount = Math.max(1, Math.min(100, parseInt(document.getElementById('modal-cls-sessions').value, 10) || 26));
+      const shouldExportGSheet = document.getElementById('modal-cls-export-gsheet').checked;
+
+      if (!className || !startDate) {
+        showToast('Vui lòng nhập đầy đủ Tên lớp và Ngày bắt đầu.', 'warning');
+        return;
+      }
+
+      const newClassId = 'CLS-' + Date.now().toString().slice(-6);
+      const { courseId, slots, studentIds } = pendingClassCreation;
+
+      slots.forEach(sk => {
+        appState.globalLocks[sk] = {
+          type: 'class',
+          classId: newClassId,
+          className,
+          course: courseId
+        };
+      });
+
+      appState.students.forEach(st => {
+        if (studentIds.includes(st.id)) {
+          st.status = 'enrolled';
+          st.classId = newClassId;
+        }
+      });
+
+      const newClass = {
+        id: newClassId,
+        name: className,
+        course: courseId,
+        slots: [...slots],
+        startDate,
+        sessionCount,
+        studentIds: [...studentIds],
+        sheetUrl: '',
+        records: {},
+        createdAt: new Date().toISOString()
+      };
+
+      appState.classes.unshift(newClass);
+      saveState();
+      closeCreateClassModal();
+
+      activeViewingClassId = newClassId;
+      switchAdminTab('classes');
+      showToast(`Đã mở lớp "${className}" (${sessionCount} buổi) và khóa lịch toàn cục!`, 'success');
+
+      if (shouldExportGSheet) {
+        await exportSingleClassGoogleSheet(newClassId);
+      }
+    }
+
+    // TAB 3: QUẢN LÝ LỚP HỌC & BẢNG ĐIỂM DANH
+    function renderClassesTab() {
+      const classes = appState.classes || [];
+      document.getElementById('classes-tab-count').textContent = classes.length;
+
+      const listContainer = document.getElementById('classes-management-list');
+      if (classes.length === 0) {
+        listContainer.innerHTML = `
+          <div class="col-span-full p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-700">Chưa có lớp học nào đang mở.</p>
+            <p class="text-xs text-slate-500">Hãy sang <strong>Tab 2: Xếp Lớp Thông Minh</strong> để ghép cặp 2 buổi/tuần và tạo lớp mới.</p>
+          </div>
+        `;
+        closeAttendanceViewer();
+        return;
+      }
+
+      listContainer.innerHTML = classes.map(cls => {
+        const members = appState.students.filter(s => cls.studentIds.includes(s.id));
+        const scheduleText = cls.slots.map(sk => formatSlotLabel(sk)).join(' & ');
+        const sessionCount = cls.sessionCount || 26;
+
+        return `
+          <div class="rounded-2xl p-5 border border-slate-200 bg-slate-50/50 hover:bg-white transition shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex-1">
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Tên lớp học (sửa trực tiếp)</label>
+                  <input type="text" value="${cls.name.replace(/"/g, '&quot;')}"
+                    onchange="updateClassName('${cls.id}', this.value)"
+                    class="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs">
+                  ${cls.course}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs bg-white p-3 rounded-xl border border-slate-200/80">
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Lịch 2 buổi/tuần:</span>
+                  <strong class="text-slate-800">${scheduleText}</strong>
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Khai giảng (Ô B1):</span>
+                  <input type="date" value="${cls.startDate}" onchange="updateClassStartDate('${cls.id}', this.value)"
+                    class="mt-0.5 w-full px-2 py-1 rounded border border-slate-200 text-xs font-bold text-slate-800" />
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Số buổi học:</span>
+                  <input type="number" min="1" max="100" value="${sessionCount}" onchange="updateClassSessionCount('${cls.id}', this.value)"
+                    class="mt-0.5 w-full px-2 py-1 rounded border border-slate-200 text-xs font-extrabold text-emerald-700" />
+                </div>
+              </div>
+
+              <div class="text-xs">
+                <div class="font-bold text-slate-700 mb-1">Sĩ số: ${members.length} học viên</div>
+                <div class="flex flex-wrap gap-1">
+                  ${members.map(m => `<span class="px-2 py-0.5 rounded bg-slate-200/70 text-slate-700 text-[11px] font-medium">${m.name}</span>`).join('')}
+                </div>
+              </div>
+
+              <div class="text-xs">
+                ${cls.sheetUrl
+                  ? `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                      <a href="${cls.sheetUrl}" target="_blank" rel="noopener noreferrer"
+                        class="font-bold text-emerald-800 hover:underline truncate flex items-center gap-1.5">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Mở file Google Sheet: ${cls.name}_điểm_danh</span>
+                      </a>
+                      <button type="button" onclick="copyTextToClipboard('${cls.sheetUrl}', 'Đã sao chép link Google Sheet của lớp!')"
+                        class="shrink-0 px-2 py-1 rounded bg-white border border-emerald-300 text-emerald-800 font-bold text-[10px] hover:bg-emerald-100">
+                        Copy link
+                      </button>
+                    </div>`
+                  : `<div class="text-[11px] text-slate-500 italic">Chưa xuất file Google Sheet riêng cho lớp này.</div>`
+                }
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openAttendanceViewer('${cls.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition">
+                  <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                  <span>Mở Bảng Điểm Danh</span>
+                </button>
+                <button type="button" onclick="exportSingleClassGoogleSheet('${cls.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                  <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+                  <span>Tạo / Xuất Google Sheet riêng</span>
+                </button>
+              </div>
+
+              <button type="button" onclick="confirmCancelClass('${cls.id}')"
+                class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-xs border border-rose-200 transition">
+                Hủy lớp
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (activeViewingClassId && appState.classes.some(c => c.id === activeViewingClassId)) {
+        renderAttendanceSheetTable(activeViewingClassId);
+      } else {
+        closeAttendanceViewer();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateClassName(classId, newName) {
+      const cls = appState.classes.find(c => c.id === classId);
+      const trimmed = (newName || '').trim();
+      if (!cls || !trimmed) return;
+      cls.name = trimmed;
+      cls.slots.forEach(sk => {
+        if (appState.globalLocks[sk] && appState.globalLocks[sk].classId === classId) {
+          appState.globalLocks[sk].className = trimmed;
+        }
+      });
+      saveState();
+      if (activeViewingClassId === classId) renderAttendanceSheetTable(classId);
+      showToast(`Đã cập nhật tên lớp thành "${trimmed}".`, 'success');
+    }
+
+    function updateClassStartDate(classId, newDate) {
+      const cls = appState.classes.find(c => c.id === classId);
+      if (!cls || !newDate) return;
+      cls.startDate = newDate;
+      saveState();
+      if (activeViewingClassId === classId) renderAttendanceSheetTable(classId);
+      showToast(`Đã cập nhật ngày khai giảng (B1): ${formatDateVN(newDate)}`, 'success');
+    }
+
+    function updateClassSessionCount(classId, newCount) {
+      const cls = appState.classes.find(c => c.id === classId);
+      const parsed = Math.max(1, Math.min(100, parseInt(newCount, 10) || 26));
+      if (!cls) return;
+      cls.sessionCount = parsed;
+      saveState();
+      renderClassesTab();
+      showToast(`Đã cập nhật số buổi của lớp thành ${parsed} buổi.`, 'success');
+    }
+
+    function openAttendanceViewer(classId) {
+      activeViewingClassId = classId;
+      renderClassesTab();
+      const viewer = document.getElementById('attendance-sheet-viewer');
+      viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeAttendanceViewer() {
+      activeViewingClassId = null;
+      const viewer = document.getElementById('attendance-sheet-viewer');
+      if (viewer) viewer.classList.add('hidden');
+    }
+
+    function renderAttendanceSheetTable(classId) {
+      const cls = appState.classes.find(c => c.id === classId);
+      const viewer = document.getElementById('attendance-sheet-viewer');
+      if (!cls) {
+        viewer.classList.add('hidden');
+        return;
+      }
+
+      viewer.classList.remove('hidden');
+      const sessionCount = cls.sessionCount || 26;
+      const dates = generateClassDates(cls.startDate, cls.slots, sessionCount);
+      const members = appState.students.filter(s => cls.studentIds.includes(s.id));
+
+      document.getElementById('att-viewer-title').textContent = `${cls.name}_điểm_danh`;
+      document.getElementById('att-viewer-subtitle').textContent = `Khóa: ${cls.course} • Khai giảng (B1): ${formatDateVN(cls.startDate)} • Tổng ${sessionCount} buổi • Sĩ số: ${members.length} học viên`;
+
+      if (!cls.records) cls.records = {};
+
+      let row1Html = `<tr>
+        <th class="att-corner-1 bg-slate-900 text-white font-extrabold px-3 py-2.5 text-left border-b border-r border-slate-700 min-w-[230px]">Ngày học</th>
+        ${dates.map(d => `
+          <th class="att-row-1 bg-slate-900 text-emerald-300 font-bold px-2.5 py-2.5 text-center border-b border-r border-slate-700 min-w-[110px]">
+            ${d}
+          </th>
+        `).join('')}
+      </tr>`;
+
+      let row2Html = `<tr>
+        <th class="att-corner-2 bg-slate-800 text-white font-bold px-3 py-2 text-left border-b border-r border-slate-700">Lesson</th>
+        ${dates.map((_, idx) => `
+          <th class="att-row-2 bg-slate-800 text-slate-100 font-semibold px-2.5 py-2 text-center border-b border-r border-slate-700">
+            Lesson ${idx + 1}
+          </th>
+        `).join('')}
+      </tr>`;
+
+      let row3Html = `<tr>
+        <th class="att-corner-3 bg-slate-100 text-slate-800 font-bold px-3 py-2 text-left border-b border-r border-slate-300">Recording</th>
+        ${dates.map(() => `
+          <td class="att-row-3 bg-slate-50 text-slate-400 px-2 py-2 text-center border-b border-r border-slate-300"></td>
+        `).join('')}
+      </tr>`;
+
+      let row4Html = `<tr>
+        <th class="att-corner-4 bg-slate-100 text-slate-800 font-bold px-3 py-2 text-left border-b-2 border-r border-slate-300">Deadlines</th>
+        ${dates.map(() => `
+          <td class="att-row-4 bg-slate-50 text-slate-400 px-2 py-2 text-center border-b-2 border-r border-slate-300"></td>
+        `).join('')}
+      </tr>`;
+
+      let row5Html = `<tr>
+        <td class="att-col-a bg-slate-100/70 h-5 border-b border-r border-slate-200"></td>
+        ${dates.map(() => `<td class="bg-slate-100/70 h-5 border-b border-slate-200"></td>`).join('')}
+      </tr>`;
+
+      let studentsRowsHtml = '';
+      members.forEach((st, stIdx) => {
+        if (!cls.records[st.id]) cls.records[st.id] = {};
+        const stLabel = `${st.name} - ${st.phone}`;
+
+        const attCells = dates.map((_, colIdx) => {
+          const cellData = cls.records[st.id][colIdx] || { att: '', hw: '', review: '' };
+          const val = cellData.att || '';
+          let styleAttr = 'background-color:#ffffff;color:#334155;';
+          if (val === 'CM') styleAttr = 'background-color:#d9ead3;color:#274e13;font-weight:700;';
+          if (val === 'VM') styleAttr = 'background-color:#f4cccc;color:#990000;font-weight:700;';
+
+          return `
+            <td class="p-1 border-b border-r border-slate-200 text-center" style="${styleAttr}">
+              <select onchange="updateAttendanceCell('${cls.id}', '${st.id}', ${colIdx}, 'att', this.value)"
+                style="${styleAttr}"
+                class="w-full py-1 px-1.5 rounded text-center text-xs cursor-pointer focus:outline-none">
+                <option value="" ${val === '' ? 'selected' : ''}></option>
+                <option value="CM" ${val === 'CM' ? 'selected' : ''}>CM</option>
+                <option value="VM" ${val === 'VM' ? 'selected' : ''}>VM</option>
+              </select>
+            </td>
+          `;
+        }).join('');
+
+        const hwCells = dates.map((_, colIdx) => {
+          const cellData = cls.records[st.id][colIdx] || { att: '', hw: '', review: '' };
+          return `
+            <td class="p-1 border-b border-r border-slate-200 bg-white">
+              <input type="text" value="${(cellData.hw || '').replace(/"/g, '&quot;')}"
+                onchange="updateAttendanceCell('${cls.id}', '${st.id}', ${colIdx}, 'hw', this.value)"
+                class="w-full px-1.5 py-0.5 text-[11px] text-slate-700 bg-transparent focus:bg-emerald-50/60 rounded focus:outline-none" />
+            </td>
+          `;
+        }).join('');
+
+        const reviewCells = dates.map((_, colIdx) => {
+          const cellData = cls.records[st.id][colIdx] || { att: '', hw: '', review: '' };
+          return `
+            <td class="p-1 border-b border-r border-slate-300 bg-white">
+              <input type="text" value="${(cellData.review || '').replace(/"/g, '&quot;')}"
+                onchange="updateAttendanceCell('${cls.id}', '${st.id}', ${colIdx}, 'review', this.value)"
+                class="w-full px-1.5 py-0.5 text-[11px] text-slate-700 bg-transparent focus:bg-emerald-50/60 rounded focus:outline-none" />
+            </td>
+          `;
+        }).join('');
+
+        const spacerRow = stIdx < members.length - 1
+          ? `<tr>
+              <td class="att-col-a bg-slate-100/70 h-4 border-b border-r border-slate-200"></td>
+              ${dates.map(() => `<td class="bg-slate-100/70 h-4 border-b border-slate-200"></td>`).join('')}
+            </tr>`
+          : '';
+
+        studentsRowsHtml += `
+          <tr>
+            <td class="att-col-a bg-slate-50 font-extrabold text-slate-900 px-3 py-2 border-b border-r border-slate-300 whitespace-nowrap">${stLabel}</td>
+            ${attCells}
+          </tr>
+          <tr>
+            <td class="att-col-a bg-white font-semibold text-slate-600 px-3 py-1.5 border-b border-r border-slate-300">HW</td>
+            ${hwCells}
+          </tr>
+          <tr>
+            <td class="att-col-a bg-white font-semibold text-slate-600 px-3 py-1.5 border-b border-r border-slate-300">Chữa bài</td>
+            ${reviewCells}
+          </tr>
+          ${spacerRow}
+        `;
+      });
+
+      document.getElementById('attendance-sheet-table').innerHTML = `
+        <thead>${row1Html}${row2Html}${row3Html}${row4Html}</thead>
+        <tbody>${row5Html}${studentsRowsHtml}</tbody>
+      `;
+    }
+
+    function updateAttendanceCell(classId, studentId, colIdx, field, value) {
+      const cls = appState.classes.find(c => c.id === classId);
+      if (!cls) return;
+      if (!cls.records) cls.records = {};
+      if (!cls.records[studentId]) cls.records[studentId] = {};
+      if (!cls.records[studentId][colIdx]) cls.records[studentId][colIdx] = { att: '', hw: '', review: '' };
+      cls.records[studentId][colIdx][field] = value;
+      saveState();
+      if (field === 'att') {
+        renderAttendanceSheetTable(classId);
+      }
+    }
+
+    async function exportSingleClassGoogleSheet(classId) {
+      const cls = appState.classes.find(c => c.id === classId);
+      if (!cls) return;
+
+      const scriptUrl = (appState.settings.gsheetUrl || '').trim();
+      const folderId = (appState.settings.gdriveFolderId || '').trim();
+
+      if (!scriptUrl) {
+        showToast('Vui lòng nhập Google Apps Script Web App URL ở Tab 5 (Cấu Hình & Google Sheet) trước.', 'warning');
+        switchAdminTab('settings');
+        return;
+      }
+
+      const sessionCount = cls.sessionCount || 26;
+      const dates = generateClassDates(cls.startDate, cls.slots, sessionCount);
+      const members = appState.students.filter(s => cls.studentIds.includes(s.id)).map(st => ({
+        id: st.id,
+        name: st.name,
+        phone: st.phone
+      }));
+
+      showToast(`Đang khởi tạo file Google Sheet "${cls.name}_điểm_danh" (${sessionCount} buổi)...`, 'info');
+
+      try {
+        const response = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'createClassSheet',
+            className: cls.name,
+            folderId,
+            dates,
+            students: members
+          })
+        });
+
+        const result = await response.json();
+        if (result && result.status === 'ok' && result.sheetUrl) {
+          cls.sheetUrl = result.sheetUrl;
+          saveState();
+          renderClassesTab();
+          showToast(`Đã tạo thành công file "${result.fileName || cls.name + '_điểm_danh'}"!`, 'success');
+        } else {
+          showToast(`Lỗi từ Apps Script: ${(result && result.message) || 'Không nhận được link Google Sheet.'}`, 'error');
+        }
+      } catch (err) {
+        console.error('Lỗi xuất Google Sheet riêng:', err);
+        showToast('Không thể kết nối tới Apps Script URL. Hãy kiểm tra quyền truy cập "Anyone" và New Version.', 'error');
+      }
+    }
+
+    function exportClassExcelXLS(classId) {
+      const cls = appState.classes.find(c => c.id === classId);
+      if (!cls) return;
+
+      const sessionCount = cls.sessionCount || 26;
+      const dates = generateClassDates(cls.startDate, cls.slots, sessionCount);
+      const members = appState.students.filter(s => cls.studentIds.includes(s.id));
+      if (!cls.records) cls.records = {};
+
+      let rows = `
+        <tr><th style="font-weight:bold;">Ngày học</th>${dates.map(d => `<th style="font-weight:bold;">${d}</th>`).join('')}</tr>
+        <tr><th style="font-weight:bold;">Lesson</th>${dates.map((_, i) => `<th>Lesson ${i + 1}</th>`).join('')}</tr>
+        <tr><th style="font-weight:bold;">Recording</th>${dates.map(() => `<td></td>`).join('')}</tr>
+        <tr><th style="font-weight:bold;">Deadlines</th>${dates.map(() => `<td></td>`).join('')}</tr>
+        <tr><td></td>${dates.map(() => `<td></td>`).join('')}</tr>
+      `;
+
+      members.forEach((st, idx) => {
+        const rec = cls.records[st.id] || {};
+        rows += `<tr><td style="font-weight:bold;">${st.name} - ${st.phone}</td>${dates.map((_, c) => {
+          const val = (rec[c] && rec[c].att) || '';
+          const bg = val === 'CM' ? 'background:#d9ead3;color:#274e13;font-weight:bold;' : (val === 'VM' ? 'background:#f4cccc;color:#990000;font-weight:bold;' : '');
+          return `<td style="text-align:center;${bg}">${val}</td>`;
+        }).join('')}</tr>`;
+        rows += `<tr><td>HW</td>${dates.map((_, c) => `<td>${(rec[c] && rec[c].hw) || ''}</td>`).join('')}</tr>`;
+        rows += `<tr><td>Chữa bài</td>${dates.map((_, c) => `<td>${(rec[c] && rec[c].review) || ''}</td>`).join('')}</tr>`;
+        if (idx < members.length - 1) {
+          rows += `<tr><td></td>${dates.map(() => `<td></td>`).join('')}</tr>`;
+        }
+      });
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body><table border="1">${rows}</table></body>
+        </html>
+      `;
+
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cls.name}_điểm_danh.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file "${cls.name}_điểm_danh.xls"!`, 'success');
+    }
+
+    function confirmCancelClass(classId) {
+      const cls = appState.classes.find(c => c.id === classId);
+      if (!cls) return;
+
+      openConfirmModal({
+        title: `Hủy lớp "${cls.name}"?`,
+        message: 'Toàn bộ ca học của lớp này sẽ được mở lại trên toàn hệ thống và các học viên trong lớp sẽ quay lại danh sách chờ trên bảng tuyển sinh.',
+        okText: 'Xác nhận hủy lớp',
+        onConfirm: () => {
+          cls.slots.forEach(sk => {
+            if (appState.globalLocks[sk] && appState.globalLocks[sk].classId === classId) {
+              delete appState.globalLocks[sk];
+            }
+          });
+
+          appState.students.forEach(st => {
+            if (cls.studentIds.includes(st.id) || st.classId === classId) {
+              st.status = 'waiting';
+              st.classId = null;
+            }
+          });
+
+          appState.classes = appState.classes.filter(c => c.id !== classId);
+          if (activeViewingClassId === classId) closeAttendanceViewer();
+
+          saveState();
+          renderAdminView();
+          showToast(`Đã hủy lớp "${cls.name}", mở lại lịch và khôi phục học viên về bảng tuyển sinh!`, 'success');
+        }
+      });
+    }
+
+    // TAB 4: QUẢN LÝ HỌC VIÊN & HỌC PHÍ
+    function renderStudentsTable() {
+      const courseFilterEl = document.getElementById('filter-student-course');
+      const prevCourse = courseFilterEl.value;
+      courseFilterEl.innerHTML = `<option value="ALL">Tất cả khóa học</option>` +
+        (appState.courses || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      if (prevCourse && Array.from(courseFilterEl.options).some(o => o.value === prevCourse)) {
+        courseFilterEl.value = prevCourse;
+      }
+
+      const keyword = (document.getElementById('filter-student-search').value || '').toLowerCase().trim();
+      const courseFilter = courseFilterEl.value;
+      const statusFilter = document.getElementById('filter-student-status').value;
+      const tuitionFilter = document.getElementById('filter-student-tuition').value;
+
+      const filtered = appState.students.filter(st => {
+        if (keyword && !st.name.toLowerCase().includes(keyword) && !(st.phone || '').includes(keyword)) return false;
+        if (courseFilter !== 'ALL' && st.course !== courseFilter) return false;
+        if (statusFilter !== 'ALL' && st.status !== statusFilter) return false;
+        if (tuitionFilter !== 'ALL' && st.tuitionStatus !== tuitionFilter) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('students-management-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Không tìm thấy học viên nào phù hợp bộ lọc.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(st => {
+        const clsObj = st.classId ? appState.classes.find(c => c.id === st.classId) : null;
+        let tuitionSelectStyle = 'bg-slate-100 text-slate-800 border-slate-300';
+        if (st.tuitionStatus === 'Đã đóng học phí') tuitionSelectStyle = 'bg-emerald-50 text-emerald-800 border-emerald-300';
+        if (st.tuitionStatus === 'Đóng học thử 3 buổi') tuitionSelectStyle = 'bg-amber-50 text-amber-800 border-amber-300';
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-3 px-4">
+              <div class="font-extrabold text-slate-900">${st.name}</div>
+              <div class="text-[11px] font-mono text-slate-500">${st.phone}</div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-bold">${st.course}</span>
+            </td>
+            <td class="py-3 px-4 font-medium text-slate-700">${formatDateVN(st.startDate)}</td>
+            <td class="py-3 px-4 max-w-xs">
+              <div class="flex flex-wrap gap-1">
+                ${(st.slots || []).map(sk => `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-[10px] font-semibold">${formatSlotLabel(sk)}</span>`).join('')}
+              </div>
+            </td>
+            <td class="py-3 px-4">
+              ${st.status === 'enrolled'
+                ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[11px]">Lớp: ${clsObj ? clsObj.name : 'Đã xếp lớp'}</span>`
+                : `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold text-[11px]">Chờ xếp lớp</span>`
+              }
+            </td>
+            <td class="py-3 px-4">
+              <select onchange="updateStudentTuition('${st.id}', this.value)"
+                class="px-2.5 py-1.5 rounded-xl border font-bold text-xs cursor-pointer focus:outline-none ${tuitionSelectStyle}">
+                ${TUITION_OPTIONS.map(opt => `<option value="${opt}" ${st.tuitionStatus === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <button type="button" onclick="confirmDeleteStudent('${st.id}')"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-[11px] border border-rose-200 transition">
+                Xóa
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateStudentTuition(studentId, newStatus) {
+      const st = appState.students.find(s => s.id === studentId);
+      if (!st) return;
+      st.tuitionStatus = newStatus;
+      saveState();
+      renderAdminView();
+      showToast(`Đã cập nhật học phí của ${st.name}: ${newStatus}`, 'success');
+    }
+
+    function confirmDeleteStudent(studentId) {
+      const st = appState.students.find(s => s.id === studentId);
+      if (!st) return;
+
+      openConfirmModal({
+        title: `Xóa học viên "${st.name}"?`,
+        message: 'Hồ sơ học viên này sẽ bị xóa khỏi hệ thống tuyển sinh.',
+        okText: 'Xóa học viên',
+        onConfirm: () => {
+          appState.students = appState.students.filter(s => s.id !== studentId);
+          appState.classes.forEach(cls => {
+            cls.studentIds = cls.studentIds.filter(id => id !== studentId);
+          });
+          saveState();
+          renderAdminView();
+          showToast(`Đã xóa học viên ${st.name}.`, 'info');
+        }
+      });
+    }
+
+    function openAddStudentModal() {
+      const courseSelect = document.getElementById('manual-st-course');
+      courseSelect.innerHTML = (appState.courses || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      document.getElementById('manual-st-date').value = appState.settings.earliestDate || getDefaultEarliestDate();
+
+      const slotBox = document.getElementById('manual-slot-checkboxes');
+      const freeSlots = [];
+      DAYS.forEach(d => {
+        TIME_SLOTS.forEach(t => {
+          const sk = makeSlotKey(d, t);
+          if (!appState.globalLocks[sk]) freeSlots.push(sk);
+        });
+      });
+
+      slotBox.innerHTML = freeSlots.map(sk => `
+        <label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer">
+          <input type="checkbox" value="${sk}" class="manual-slot-cb rounded text-emerald-600" />
+          <span class="font-medium text-slate-700">${formatSlotLabel(sk)}</span>
+        </label>
+      `).join('');
+
+      const modal = document.getElementById('add-student-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddStudentModal() {
+      const modal = document.getElementById('add-student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleManualAddStudent(event) {
+      event.preventDefault();
+      const name = document.getElementById('manual-st-name').value.trim();
+      const phone = document.getElementById('manual-st-phone').value.trim();
+      const course = document.getElementById('manual-st-course').value;
+      const tuitionStatus = document.getElementById('manual-st-tuition').value;
+      const startDate = document.getElementById('manual-st-date').value;
+      const notes = document.getElementById('manual-st-notes').value.trim();
+      const slots = Array.from(document.querySelectorAll('.manual-slot-cb:checked')).map(cb => cb.value);
+
+      if (!name || !phone) {
+        showToast('Vui lòng nhập đầy đủ họ tên và SĐT.', 'warning');
+        return;
+      }
+      if (slots.length === 0) {
+        showToast('Vui lòng chọn ít nhất 1 khung giờ rảnh.', 'warning');
+        return;
+      }
+
+      appState.students.unshift({
+        id: 'HV-' + Date.now().toString().slice(-6),
+        name,
+        phone,
+        course,
+        startDate,
+        slots,
+        tuitionStatus,
+        status: 'waiting',
+        classId: null,
+        notes,
+        createdAt: new Date().toISOString()
+      });
+
+      saveState();
+      closeAddStudentModal();
+      renderAdminView();
+      showToast(`Đã thêm học viên ${name}!`, 'success');
+    }
+
+    function exportStudentsCSV() {
+      const headers = ['Ma_HV', 'Ho_Ten', 'SDT_Zalo', 'Khoa_Hoc', 'Ngay_Bat_Dau', 'Khung_Gio_Ranh', 'Trang_Thai_Lop', 'Hoc_Phi', 'Ghi_Chu'];
+      const rows = appState.students.map(st => [
+        st.id,
+        `"${(st.name || '').replace(/"/g, '""')}"`,
+        `"${st.phone || ''}"`,
+        `"${st.course || ''}"`,
+        formatDateVN(st.startDate),
+        `"${(st.slots || []).map(sk => formatSlotLabel(sk)).join('; ')}"`,
+        st.status === 'enrolled' ? 'Đã xếp lớp' : 'Chờ xếp lớp',
+        `"${st.tuitionStatus || ''}"`,
+        `"${(st.notes || '').replace(/"/g, '""')}"`
+      ].join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `IELTS_with_Son_Hoc_Vien_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất danh sách học viên ra file CSV!', 'success');
+    }
+
+    function confirmResetDemoData() {
+      openConfirmModal({
+        title: 'Khôi phục dữ liệu mẫu ban đầu?',
+        message: 'Toàn bộ danh sách học viên, lớp học và lịch khóa hiện tại sẽ được khôi phục về 40 học viên mẫu + 1 lớp mẫu.',
+        okText: 'Khôi phục ngay',
+        onConfirm: () => {
+          const seed = generateSeedData();
+          appState.courses = getDefaultCourses();
+          appState.students = seed.students;
+          appState.classes = seed.classes;
+          appState.globalLocks = seed.globalLocks;
+          activeViewingClassId = null;
+          saveState();
+          renderAdminView();
+          showToast('Đã khôi phục 40 học viên mẫu + 1 lớp mẫu!', 'success');
+        }
+      });
+    }
+
+    // TAB 5: CẤU HÌNH & GOOGLE SHEET
+    function renderSettingsTab() {
+      const tbody = document.getElementById('courses-config-tbody');
+      tbody.innerHTML = (appState.courses || []).map((c, idx) => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="p-2.5">
+            <input type="text" value="${(c.id || '').replace(/"/g, '&quot;')}"
+              onchange="updateCourseConfig(${idx}, 'id', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-xs font-bold" />
+          </td>
+          <td class="p-2.5">
+            <input type="text" value="${(c.name || '').replace(/"/g, '&quot;')}"
+              onchange="updateCourseConfig(${idx}, 'name', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-extrabold text-slate-900" />
+          </td>
+          <td class="p-2.5">
+            <input type="text" value="${(c.desc || '').replace(/"/g, '&quot;')}"
+              onchange="updateCourseConfig(${idx}, 'desc', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700" />
+          </td>
+          <td class="p-2.5">
+            <select onchange="updateCourseConfig(${idx}, 'type', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+              <option value="group" ${c.type === 'group' ? 'selected' : ''}>Nhóm (8-10 HV)</option>
+              <option value="1-1" ${c.type === '1-1' ? 'selected' : ''}>Kèm 1-1</option>
+            </select>
+          </td>
+          <td class="p-2.5">
+            <input type="number" min="1" max="100" value="${c.defaultSessions || 26}"
+              onchange="updateCourseConfig(${idx}, 'defaultSessions', parseInt(this.value, 10) || 26)"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-extrabold text-emerald-700 text-center" />
+          </td>
+          <td class="p-2.5">
+            <select onchange="updateCourseConfig(${idx}, 'status', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold ${
+                c.status === 'open'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                  : 'bg-rose-50 text-rose-800 border-rose-300'
+              }">
+              <option value="open" ${c.status === 'open' ? 'selected' : ''}>Mở lớp (Hiện trên Web)</option>
+              <option value="closed" ${c.status === 'closed' ? 'selected' : ''}>Đóng lớp (Ẩn khỏi Web)</option>
+            </select>
+          </td>
+          <td class="p-2.5 text-right">
+            <button type="button" onclick="removeCourseConfig(${idx})"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-[11px] border border-rose-200 transition">
+              Xóa
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('setting-earliest-date').value = appState.settings.earliestDate || getDefaultEarliestDate();
+      document.getElementById('setting-policy-text').value = appState.settings.policyText || '';
+      document.getElementById('setting-gsheet-url').value = appState.settings.gsheetUrl || '';
+      document.getElementById('setting-gdrive-folder-id').value = appState.settings.gdriveFolderId || '';
+    }
+
+    function updateCourseConfig(index, field, value) {
+      if (!appState.courses[index]) return;
+      const oldId = appState.courses[index].id;
+      appState.courses[index][field] = value;
+
+      if (field === 'id' && value && value !== oldId) {
+        appState.students.forEach(st => { if (st.course === oldId) st.course = value; });
+        appState.classes.forEach(cls => { if (cls.course === oldId) cls.course = value; });
+      }
+      saveState();
+      renderSettingsTab();
+      showToast('Đã cập nhật cấu hình khóa học.', 'success');
+    }
+
+    function addNewCourseConfig() {
+      const idx = appState.courses.length + 1;
+      appState.courses.push({
+        id: `KHOA-MOI-${idx}`,
+        name: `Khóa IELTS Mới ${idx}`,
+        desc: 'Lộ trình học 2 buổi/tuần cùng giáo viên',
+        type: 'group',
+        defaultSessions: 26,
+        status: 'open'
+      });
+      saveState();
+      renderSettingsTab();
+      showToast('Đã thêm khóa học mới.', 'success');
+    }
+
+    function removeCourseConfig(index) {
+      if (appState.courses.length <= 1) {
+        showToast('Hệ thống cần giữ lại ít nhất 1 khóa học.', 'warning');
+        return;
+      }
+      const target = appState.courses[index];
+      openConfirmModal({
+        title: `Xóa khóa học "${target.name}"?`,
+        message: 'Khóa học này sẽ bị xóa khỏi danh sách cấu hình.',
+        okText: 'Xóa khóa học',
+        onConfirm: () => {
+          appState.courses.splice(index, 1);
+          saveState();
+          renderSettingsTab();
+          showToast('Đã xóa khóa học.', 'info');
+        }
+      });
+    }
+
+    function saveAdminSettings() {
+      const earliestDate = document.getElementById('setting-earliest-date').value;
+      const policyText = document.getElementById('setting-policy-text').value.trim();
+      const gsheetUrl = document.getElementById('setting-gsheet-url').value.trim();
+      const gdriveFolderId = document.getElementById('setting-gdrive-folder-id').value.trim();
+
+      if (!earliestDate) {
+        showToast('Vui lòng nhập Ngày bắt đầu sớm nhất.', 'warning');
+        return;
+      }
+
+      appState.settings.earliestDate = earliestDate;
+      appState.settings.policyText = policyText;
+      appState.settings.gsheetUrl = gsheetUrl;
+      appState.settings.gdriveFolderId = gdriveFolderId;
+
+      saveState();
+      renderAdminView();
+      showToast('Đã lưu toàn bộ cấu hình hệ thống!', 'success');
+    }
+
+    async function testAppsScriptConnection() {
+      const url = (document.getElementById('setting-gsheet-url').value || '').trim();
+      if (!url) {
+        showToast('Vui lòng dán Google Apps Script Web App URL (/exec) trước khi kiểm tra.', 'warning');
+        return;
+      }
+
+      showToast('Đang kiểm tra kết nối tới Google Apps Script...', 'info');
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          showToast(`Kết nối thành công: ${data.message || 'API sẵn sàng'}`, 'success');
+        } else {
+          showToast('Phản hồi từ Apps Script chưa đúng định dạng JSON chuẩn.', 'warning');
+        }
+      } catch (err) {
+        console.error('Lỗi kiểm tra Apps Script:', err);
+        showToast('Không thể kết nối tới URL này. Kiểm tra lại Deploy -> Anyone.', 'error');
+      }
+    }
+
+    function copyAppsScriptCode() {
+      const codeEl = document.getElementById('apps-script-code-content');
+      if (!codeEl) return;
+      copyTextToClipboard(codeEl.textContent, 'Đã sao chép toàn bộ mã Code.gs!');
+    }
+
+    function copyVercelAuthFunctionCode() {
+      const codeEl = document.getElementById('vercel-auth-code-content');
+      if (!codeEl) return;
+      copyTextToClipboard(codeEl.textContent, 'Đã sao chép mã api/son-admin-auth.js cho Vercel!');
+    }
+    // ================= HỒ SƠ GIÁO VIÊN & HỌC SINH =================
+
+    const CLOUDINARY_CLOUD_NAME = 'lxk5d0v2';
+    const CLOUDINARY_UPLOAD_PRESET = 'ielts with son';
+
+    function ensureProfileData() {
+      if (!appState.profile) {
+        appState.profile = {
+          teacher: {
+            name: 'IELTS with Son',
+            title: 'Giáo viên IELTS',
+            bio: '',
+            experience: '',
+            achievements: '',
+            image: ''
+          },
+          students: []
+        };
+      }
+
+      if (!appState.profile.teacher) {
+        appState.profile.teacher = {};
+      }
+
+      if (!Array.isArray(appState.profile.students)) {
+        appState.profile.students = [];
+      }
+    }
+
+    async function uploadImageToCloudinary(file) {
+      if (!file) {
+        throw new Error('Bạn chưa chọn ảnh.');
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+        {
+          method: 'POST',
+          body: formData
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.secure_url) {
+        throw new Error(data.error?.message || 'Tải ảnh lên thất bại.');
+      }
+
+      return data.secure_url;
+    }
+
+    function fillTeacherProfileForm() {
+      ensureProfileData();
+
+      const teacher = appState.profile.teacher;
+
+      document.getElementById('teacher-name-input').value = teacher.name || '';
+      document.getElementById('teacher-title-input').value = teacher.title || '';
+      document.getElementById('teacher-bio-input').value = teacher.bio || '';
+      document.getElementById('teacher-experience-input').value = teacher.experience || '';
+      document.getElementById('teacher-achievements-input').value = teacher.achievements || '';
+    }
+
+    function saveTeacherProfile() {
+      ensureProfileData();
+
+      appState.profile.teacher.name =
+        document.getElementById('teacher-name-input').value.trim();
+
+      appState.profile.teacher.title =
+        document.getElementById('teacher-title-input').value.trim();
+
+      appState.profile.teacher.bio =
+        document.getElementById('teacher-bio-input').value.trim();
+
+      appState.profile.teacher.experience =
+        document.getElementById('teacher-experience-input').value.trim();
+
+      appState.profile.teacher.achievements =
+        document.getElementById('teacher-achievements-input').value.trim();
+
+      saveState();
+      showToast('Đã lưu thông tin giáo viên.', 'success');
+    }
+
+    async function uploadTeacherImage() {
+      const input = document.getElementById('teacher-image-file');
+      const status = document.getElementById('teacher-upload-status');
+
+      if (!input.files[0]) {
+        showToast('Vui lòng chọn ảnh giáo viên trước.', 'warning');
+        return;
+      }
+
+      status.textContent = 'Đang tải ảnh...';
+
+      try {
+        ensureProfileData();
+        const imageUrl = await uploadImageToCloudinary(input.files[0]);
+        appState.profile.teacher.image = imageUrl;
+        saveState();
+        status.textContent = 'Tải ảnh thành công.';
+        showToast('Đã tải ảnh giáo viên lên Cloudinary.', 'success');
+      } catch (error) {
+        status.textContent = '';
+        showToast(error.message, 'error');
+      }
+    }
+
+    async function addAchievementStudent() {
+      const name = document.getElementById('achievement-student-name').value.trim();
+      const score = document.getElementById('achievement-student-score').value.trim();
+      const note = document.getElementById('achievement-student-note').value.trim();
+      const fileInput = document.getElementById('achievement-student-file');
+
+      if (!name || !score || !fileInput.files[0]) {
+        showToast('Vui lòng nhập tên, điểm và chọn ảnh học sinh.', 'warning');
+        return;
+      }
+
+      try {
+        showToast('Đang tải ảnh học sinh...', 'info');
+
+        const imageUrl = await uploadImageToCloudinary(fileInput.files[0]);
+
+        ensureProfileData();
+        appState.profile.students.unshift({
+          id: 'ACH-' + Date.now(),
+          name,
+          score,
+          note,
+          image: imageUrl
+        });
+
+        saveState();
+
+        document.getElementById('achievement-student-name').value = '';
+        document.getElementById('achievement-student-score').value = '';
+        document.getElementById('achievement-student-note').value = '';
+        fileInput.value = '';
+
+        renderAchievementStudentsAdmin();
+        showToast('Đã thêm học sinh đạt điểm cao.', 'success');
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    function renderAchievementStudentsAdmin() {
+      ensureProfileData();
+
+      const box = document.getElementById('achievement-students-list');
+      if (!box) return;
+
+      box.innerHTML = appState.profile.students.map(student => `
+        <div class="rounded-xl border border-slate-200 bg-white p-3">
+          <img src="${student.image}"
+            class="w-full h-36 object-cover rounded-lg"
+            alt="${student.name}">
+          <div class="mt-2 font-bold text-slate-900">${student.name}</div>
+          <div class="text-emerald-700 font-extrabold">IELTS ${student.score}</div>
+          <div class="text-xs text-slate-500 mt-1">${student.note || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderProfileAdmin() {
+      ensureProfileData();
+      fillTeacherProfileForm();
+      renderAchievementStudentsAdmin();
+    }
+    function renderPublicProfile() {
+      ensureProfileData();
+
+      const teacher = appState.profile.teacher;
+      const teacherBox = document.getElementById('public-teacher-card');
+      const achievementBox = document.getElementById('public-achievements-card');
+
+      if (!teacherBox || !achievementBox) return;
+
+      teacherBox.innerHTML = `
+        <div class="flex flex-col md:flex-row items-center gap-6">
+          <div class="shrink-0">
+            ${
+              teacher.image
+                ? `<img src="${teacher.image}"
+                    alt="${teacher.name || 'Giáo viên'}"
+                    onclick="openImageLightbox('${teacher.image}')"
+                    class="image-card w-36 h-36 rounded-2xl object-cover border-4 border-emerald-100">`
+                : `<div class="w-36 h-36 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-700 text-sm font-bold text-center p-4">
+                    Chưa có ảnh giáo viên
+                  </div>`
+            }
+          </div>
+
+          <div class="text-center md:text-left">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">
+              Giới thiệu giáo viên
+            </span>
+            <h3 class="text-2xl font-extrabold text-slate-900 mt-1">
+              ${teacher.name || 'IELTS with Son'}
+            </h3>
+            <p class="text-emerald-700 font-bold mt-1">
+              ${teacher.title || ''}
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed mt-3">
+              ${teacher.bio || 'Giáo viên IELTS đồng hành cùng học viên trên hành trình chinh phục mục tiêu.'}
+            </p>
+            ${
+              teacher.experience
+                ? `<p class="text-sm text-slate-700 mt-2"><strong>Kinh nghiệm:</strong> ${teacher.experience}</p>`
+                : ''
+            }
+            ${
+              teacher.achievements
+                ? `<p class="text-sm text-slate-700 mt-1"><strong>Thành tích:</strong> ${teacher.achievements}</p>`
+                : ''
+            }
+          </div>
+        </div>
+      `;
+
+      if (appState.profile.students.length === 0) {
+        achievementBox.innerHTML = '';
+        return;
+      }
+
+      achievementBox.innerHTML = `
+        <div class="text-center mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">
+            Thành tích học viên
+          </span>
+          <h3 class="text-2xl font-extrabold text-slate-900 mt-1">
+            Học Sinh Đạt Điểm Cao
+          </h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${appState.profile.students.map(student => `
+            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+              <img src="${student.image}"
+                alt="${student.name}"
+                onclick="openImageLightbox('${student.image}')"
+                class="image-card w-full h-48 object-cover">
+
+              <div class="p-4">
+                <h4 class="font-extrabold text-slate-900">${student.name}</h4>
+                <p class="text-lg font-extrabold text-emerald-700 mt-1">
+                  IELTS ${student.score}
+                </p>
+                <p class="text-xs text-slate-600 mt-2">
+                  ${student.note || ''}
+                </p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openImageLightbox(imageUrl) {
+      const lightbox = document.getElementById('image-lightbox');
+      const image = document.getElementById('lightbox-image');
+
+      if (!lightbox || !image) return;
+
+      image.src = imageUrl;
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+    }
+
+    function closeImageLightbox() {
+      const lightbox = document.getElementById('image-lightbox');
+
+      if (!lightbox) return;
+
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeImageLightbox();
+      }
+    });
+
+    window.onload = function () {
+      loadState();
+      updateGlobalHeaderStatus();
+      renderHomeView();
+      renderPublicProfile();
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+	(function () {
+  const SYNC_ENDPOINT = '/api/son-db';
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  let saveTimer = null;
+
+  // Tự động đồng bộ mọi thay đổi dữ liệu (đăng ký mới, khóa lịch, tạo lớp...) lên Google Sheet
+  localStorage.setItem = function (key, value) {
+    origSetItem(key, value);
+    if (typeof value === 'string' && value.startsWith('{') && (value.includes('"students"') || value.includes('"courses"'))) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          fetch(SYNC_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'saveState', state: JSON.parse(value) })
+          }).catch(() => {});
+        } catch (e) {}
+      }, 600);
+    }
+  };
+
+  // Tự động tải dữ liệu mới nhất từ Google Sheet khi mở trang trên bất kỳ thiết bị nào
+  window.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const res = await fetch(SYNC_ENDPOINT);
+      const data = await res.json();
+      if (data && data.ok && data.state) {
+        const remoteStr = JSON.stringify(data.state);
+        const stateKey = Object.keys(localStorage).find((k) => {
+          const v = localStorage.getItem(k);
+          return v && v.startsWith('{') && (v.includes('"students"') || v.includes('"courses"'));
+        }) || 'ielts_with_son_state_v1';
+
+        if (localStorage.getItem(stateKey) !== remoteStr) {
+          origSetItem(stateKey, remoteStr);
+          if (!sessionStorage.getItem('son_sheet_hydrated')) {
+            sessionStorage.setItem('son_sheet_hydrated', '1');
+            location.reload();
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Chưa tải được dữ liệu từ Google Sheet:', e);
+    }
+  });
+})();
+  </script>
+</body>
+</html>
