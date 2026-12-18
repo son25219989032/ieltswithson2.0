@@ -1781,19 +1781,52 @@ function createStandaloneClassSheet(data) {
       }
     }
 
-    function saveState() {
-      try {
-        if (appState.settings && 'adminPassword' in appState.settings) {
-          delete appState.settings.adminPassword;
-        }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.error('Lỗi lưu dữ liệu:', e);
-      }
-      updateGlobalHeaderStatus();
+function saveState() {
+  try {
+    if (appState.settings && 'adminPassword' in appState.settings) {
+      delete appState.settings.adminPassword;
     }
 
-    function updateGlobalHeaderStatus() {
+    const stateText = JSON.stringify(appState);
+
+    // Lưu trên trình duyệt hiện tại
+    localStorage.setItem(STORAGE_KEY, stateText);
+
+    // Gửi toàn bộ dữ liệu lên Google Sheet thông qua Vercel API
+    fetch('/api/son-db', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'saveState',
+        state: appState
+      })
+    })
+      .then(response => response.json())
+      .then(result => {
+        if (result && result.ok) {
+          console.log('Đã đồng bộ dữ liệu, gồm cả profile, lên Google Sheet.');
+        } else {
+          console.error(
+            'Lỗi đồng bộ Google Sheet:',
+            result ? result.message : 'Không có phản hồi'
+          );
+        }
+      })
+      .catch(error => {
+        console.error('Không thể kết nối Google Sheet:', error);
+      });
+
+  } catch (error) {
+    console.error('Lỗi lưu dữ liệu:', error);
+  }
+
+  updateGlobalHeaderStatus();
+}
+
+function updateGlobalHeaderStatus() {
+
       const lockedCount = Object.keys(appState.globalLocks || {}).length;
       const classCount = (appState.classes || []).length;
       const desktopEl = document.getElementById('header-global-status-text');
