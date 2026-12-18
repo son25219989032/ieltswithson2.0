@@ -3864,62 +3864,49 @@ function deleteAchievementStudent(studentId) {
       }
     });
 
-    window.onload = function () {
-      loadState();
-      updateGlobalHeaderStatus();
-      renderHomeView();
-      renderPublicProfile();
+async function loadRemoteStateFirst() {
+  try {
+    const response = await fetch('/api/son-db?time=' + Date.now(), {
+      cache: 'no-store'
+    });
 
-      if (window.lucide) lucide.createIcons();
+    const data = await response.json();
+
+    if (data && data.ok && data.state) {
+      appState = {
+        ...appState,
+        ...data.state,
+        settings: {
+          ...appState.settings,
+          ...(data.state.settings || {})
+        },
+        profile: data.state.profile || appState.profile,
+        courses: data.state.courses || appState.courses,
+        students: data.state.students || [],
+        classes: data.state.classes || [],
+        globalLocks: data.state.globalLocks || {}
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      return;
     }
+  } catch (error) {
+    console.warn('Không tải được dữ liệu online:', error);
+  }
 
-	(function () {
-  const SYNC_ENDPOINT = '/api/son-db';
-  const origSetItem = localStorage.setItem.bind(localStorage);
-  let saveTimer = null;
+  loadState();
+}
 
-  // Tự động đồng bộ mọi thay đổi dữ liệu (đăng ký mới, khóa lịch, tạo lớp...) lên Google Sheet
-  localStorage.setItem = function (key, value) {
-    origSetItem(key, value);
-    if (typeof value === 'string' && value.startsWith('{') && (value.includes('"students"') || value.includes('"courses"'))) {
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => {
-        try {
-          fetch(SYNC_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'saveState', state: JSON.parse(value) })
-          }).catch(() => {});
-        } catch (e) {}
-      }, 600);
-    }
-  };
+window.onload = async function () {
+  await loadRemoteStateFirst();
 
-  // Tự động tải dữ liệu mới nhất từ Google Sheet khi mở trang trên bất kỳ thiết bị nào
-  window.addEventListener('DOMContentLoaded', async () => {
-    try {
-      const res = await fetch(SYNC_ENDPOINT);
-      const data = await res.json();
-      if (data && data.ok && data.state) {
-        const remoteStr = JSON.stringify(data.state);
-        const stateKey = Object.keys(localStorage).find((k) => {
-          const v = localStorage.getItem(k);
-          return v && v.startsWith('{') && (v.includes('"students"') || v.includes('"courses"'));
-        }) || 'ielts_with_son_state_v1';
+  updateGlobalHeaderStatus();
+  renderHomeView();
+  renderPublicProfile();
 
-        if (localStorage.getItem(stateKey) !== remoteStr) {
-          origSetItem(stateKey, remoteStr);
-          if (!sessionStorage.getItem('son_sheet_hydrated')) {
-            sessionStorage.setItem('son_sheet_hydrated', '1');
-            location.reload();
-          }
-        }
-      }
-    } catch (e) {
-      console.warn('Chưa tải được dữ liệu từ Google Sheet:', e);
-    }
-  });
-})();
+  if (window.lucide) lucide.createIcons();
+};
+
   </script>
 </body>
 </html>
